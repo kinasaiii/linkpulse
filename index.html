@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fc" />
+    <meta
+      name="description"
+      content="LinkPulse — raccourcissez vos liens et suivez leurs performances."
+    />
+    <title>LinkPulse — Tableau de bord</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="LinkPulse, accueil">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M12.2 19.8 9.7 22.3a4.1 4.1 0 0 1-5.8-5.8l5-5a4.1 4.1 0 0 1 5.8 0" />
+              <path d="m19.8 12.2 2.5-2.5a4.1 4.1 0 0 1 5.8 5.8l-5 5a4.1 4.1 0 0 1-5.8 0" />
+              <path d="m11.8 20.2 8.4-8.4" />
+            </svg>
+          </span>
+          <span class="brand-name">link<span>pulse</span></span>
+        </a>
+
+        <div class="workspace-switcher">
+          <span class="workspace-avatar">S</span>
+          <span class="workspace-copy">
+            <strong>Studio Martin</strong>
+            <small>Espace personnel</small>
+          </span>
+          <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
+        </div>
+
+        <p class="nav-label">ESPACE DE TRAVAIL</p>
+        <nav class="primary-nav" aria-label="Navigation principale">
+          <a class="nav-item active" href="#dashboard" data-view="dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="5" rx="1.5" /><rect x="13.5" y="12.5" width="7" height="8" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /></svg>
+            <span>Vue d’ensemble</span>
+          </a>
+          <a class="nav-item" href="#links" data-view="links">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7" /><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.7-1.7" /></svg>
+            <span>Mes liens</span>
+            <span class="nav-count" id="nav-link-count">12</span>
+          </a>
+          <a class="nav-item" href="#analytics" data-view="analytics">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V12m5.3 7.5V5m5.4 14.5v-9m5.3 9V8" /></svg>
+            <span>Analytiques</span>
+          </a>
+        </nav>
+
+        <p class="nav-label nav-label-spaced">PRÉFÉRENCES</p>
+        <nav class="primary-nav" aria-label="Préférences">
+          <a class="nav-item" href="#settings" data-view="settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .8v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.8l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.8-3H4a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .8-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.8V2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .8l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .8 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.8 2.9Z" /></svg>
+            <span>Paramètres</span>
+          </a>
+          <a class="nav-item" href="#help" data-view="help">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1-2 1.3-2 2.9m0 3h.01" /></svg>
+            <span>Centre d’aide</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="plan-card">
+            <div class="plan-card-heading">
+              <span class="plan-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 2 5 5 .5-3.8 3.2 1.2 5-4.4-2.7-4.4 2.7 1.2-5L3 7.5 8 7l2-5Z" /></svg></span>
+              <strong>Offre gratuite</strong>
+            </div>
+            <p>Vous avez utilisé <b>12</b> liens sur <b>25</b>.</p>
+            <div class="plan-progress"><span></span></div>
+            <a href="#upgrade" class="upgrade-link">Découvrir les offres <span aria-hidden="true">→</span></a>
+          </div>
+          <button class="profile-button" type="button" aria-label="Ouvrir le profil de Sophie Martin">
+            <span class="profile-avatar">SM</span>
+            <span class="profile-copy"><strong>Sophie Martin</strong><small>Compte personnel</small></span>
+            <svg class="more-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1" /><circle cx="10" cy="10" r="1" /><circle cx="16" cy="10" r="1" /></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-content" id="dashboard">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" type="button" aria-label="Ouvrir la navigation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <div class="breadcrumbs"><span>Espace de travail</span><span class="breadcrumb-divider">/</span><strong>Vue d’ensemble</strong></div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" /></svg>
+              <span class="notification-dot"></span>
+            </button>
+            <span class="topbar-separator"></span>
+            <button class="help-button" type="button"><span class="help-circle">?</span> Besoin d’aide ?</button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="welcome-row">
+            <div>
+              <p class="eyebrow"><span class="live-dot"></span> VOTRE ESPACE LINKPULSE</p>
+              <h1>Bonjour Sophie <span class="wave" aria-hidden="true">✦</span></h1>
+              <p class="welcome-subtitle">Voici ce qui se passe avec vos liens aujourd’hui.</p>
+            </div>
+            <button class="date-filter" type="button" id="date-filter">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2" /><path d="M6.5 3v4m7-4v4M3 9h14" /></svg>
+              30 derniers jours
+              <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg>
+            </button>
+          </section>
+
+          <section class="stats-grid" aria-label="Statistiques principales">
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-label">Clics au total</span><span class="stat-icon purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></span></div>
+              <div class="stat-value-row"><strong class="stat-value" id="total-clicks">24 892</strong><span class="stat-change positive"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg> 12,8 %</span></div>
+              <p class="stat-caption">vs. les 30 jours précédents</p>
+              <div class="mini-chart chart-purple" aria-hidden="true"><svg viewBox="0 0 220 44" preserveAspectRatio="none"><path class="chart-area" d="M0 36 18 31 37 34 55 22 73 28 92 19 110 24 128 11 147 17 165 9 183 15 202 4 220 7V44H0Z" /><path class="chart-line" d="M0 36 18 31 37 34 55 22 73 28 92 19 110 24 128 11 147 17 165 9 183 15 202 4 220 7" /></svg></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-label">Liens actifs</span><span class="stat-icon mint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7" /><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.7-1.7" /></svg></span></div>
+              <div class="stat-value-row"><strong class="stat-value" id="active-links">12</strong><span class="stat-change neutral">sur 25</span></div>
+              <p class="stat-caption">3 liens créés ce mois-ci</p>
+              <div class="stat-bottom-note"><span class="tiny-link-icon">↗</span> 2 liens expirent bientôt</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-label">Taux de clic moyen</span><span class="stat-icon peach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 13l4 3 7-9" /><path d="M14 7h6v6" /></svg></span></div>
+              <div class="stat-value-row"><strong class="stat-value">8,4<span class="value-unit">%</span></strong><span class="stat-change positive"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg> 2,1 %</span></div>
+              <p class="stat-caption">sur l’ensemble de vos liens</p>
+              <div class="stat-bottom-note"><span class="trend-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> En hausse cette semaine</div>
+            </article>
+          </section>
+
+          <section class="content-grid" id="analytics">
+            <article class="panel activity-panel">
+              <div class="panel-header">
+                <div><h2>Activité des clics</h2><p>Suivez l’engagement de vos liens</p></div>
+                <button class="select-button" type="button" id="chart-period">Cette semaine <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></button>
+              </div>
+              <div class="chart-legend"><span><i class="legend-dot"></i> Clics</span><strong>6 842 <small class="stat-change positive"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg> 8,2 %</small></strong></div>
+              <div class="activity-chart">
+                <div class="y-axis"><span>2 000</span><span>1 500</span><span>1 000</span><span>500</span><span>0</span></div>
+                <div class="plot">
+                  <div class="grid-lines"><i></i><i></i><i></i><i></i><i></i></div>
+                  <svg viewBox="0 0 700 190" preserveAspectRatio="none" role="img" aria-label="Graphique des clics sur les sept derniers jours">
+                    <defs><linearGradient id="area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7367f0" stop-opacity=".18" /><stop offset="100%" stop-color="#7367f0" stop-opacity="0" /></linearGradient></defs>
+                    <path class="activity-area" d="M0 143 C32 130 40 122 67 126 S102 133 117 112 S158 88 175 101 S210 117 233 92 S274 83 292 91 S332 104 350 71 S390 59 408 79 S449 87 467 65 S508 74 525 51 S566 41 583 58 S623 49 642 27 S679 30 700 12 V190 H0Z" />
+                    <path class="activity-line" d="M0 143 C32 130 40 122 67 126 S102 133 117 112 S158 88 175 101 S210 117 233 92 S274 83 292 91 S332 104 350 71 S390 59 408 79 S449 87 467 65 S508 74 525 51 S566 41 583 58 S623 49 642 27 S679 30 700 12" />
+                    <circle cx="700" cy="12" r="5" class="chart-point" />
+                  </svg>
+                  <div class="x-axis"><span>Lun.</span><span>Mar.</span><span>Mer.</span><span>Jeu.</span><span>Ven.</span><span>Sam.</span><span>Dim.</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel sources-panel">
+              <div class="panel-header">
+                <div><h2>Vos visiteurs</h2><p>Les appareils les plus utilisés</p></div>
+                <button class="more-button" type="button" aria-label="Plus d’options">···</button>
+              </div>
+              <div class="device-total"><strong>6 842</strong><span>visiteurs cette semaine</span></div>
+              <div class="device-bar" aria-label="Répartition des appareils : mobile 58 %, ordinateur 32 %, tablette 10 %"><span class="device-mobile"></span><span class="device-desktop"></span><span class="device-tablet"></span></div>
+              <div class="device-list">
+                <div class="device-item"><span class="device-label"><i class="device-dot dot-mobile"></i>Mobile</span><strong>58 %</strong><span class="device-count">3 968</span></div>
+                <div class="device-item"><span class="device-label"><i class="device-dot dot-desktop"></i>Ordinateur</span><strong>32 %</strong><span class="device-count">2 189</span></div>
+                <div class="device-item"><span class="device-label"><i class="device-dot dot-tablet"></i>Tablette</span><strong>10 %</strong><span class="device-count">685</span></div>
+              </div>
+              <a class="text-link" href="#analytics">Voir les statistiques détaillées <span aria-hidden="true">→</span></a>
+            </article>
+          </section>
+
+          <section class="panel links-panel" id="links">
+            <div class="panel-header links-header">
+              <div><h2>Liens récents</h2><p>Retrouvez et gérez vos derniers liens raccourcis</p></div>
+              <button class="primary-button" id="new-link-button" type="button">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+                Créer un lien
+              </button>
+            </div>
+            <div class="table-toolbar">
+              <div class="tabs" role="tablist" aria-label="Filtrer les liens">
+                <button class="tab active" type="button" data-filter="all" role="tab" aria-selected="true">Tous les liens <span>12</span></button>
+                <button class="tab" type="button" data-filter="active" role="tab" aria-selected="false">Actifs</button>
+                <button class="tab" type="button" data-filter="expired" role="tab" aria-selected="false">Expirés</button>
+              </div>
+              <label class="search-box">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" /><path d="m13.2 13.2 4 4" /></svg>
+                <input id="link-search" type="search" placeholder="Rechercher un lien..." aria-label="Rechercher un lien" />
+                <kbd>⌘ K</kbd>
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>LIEN</th><th>CLICS</th><th>CRÉÉ LE</th><th>STATUT</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="links-table-body"></tbody>
+              </table>
+              <div class="empty-state" id="empty-state" hidden>
+                <span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg></span>
+                <strong>Aucun lien trouvé</strong>
+                <span>Essayez un autre mot-clé ou filtrez différemment.</span>
+              </div>
+            </div>
+            <div class="table-footer"><span id="results-count">Affichage de 5 liens sur 12</span><button class="view-all-button" type="button" id="view-all">Voir tous les liens <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <footer class="page-footer"><span>© 2026 LinkPulse</span><span>Fait avec soin pour vos liens <span class="footer-heart" aria-hidden="true">♥</span></span><a href="#help">Confidentialité</a></footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <section class="create-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-heading">
+          <div><span class="modal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7" /><path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.7-1.7" /></svg></span><div><h2 id="modal-title">Raccourcir un lien</h2><p>Créez un lien facile à partager et à suivre.</p></div></div>
+          <button class="modal-close" id="close-modal" type="button" aria-label="Fermer">×</button>
+        </div>
+        <form id="create-link-form">
+          <label class="field-label" for="destination-url">URL de destination <span>*</span></label>
+          <div class="input-with-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.3-2.3a3.5 3.5 0 0 0-5-5L9.5 5.5" /><path d="M11.5 8.5a3.5 3.5 0 0 0-5 0l-2.3 2.3a3.5 3.5 0 0 0 5 5l1.3-1.3" /></svg><input id="destination-url" name="destination" type="url" placeholder="https://exemple.com/ma-page" required /></div>
+          <label class="field-label" for="custom-slug">Personnaliser votre lien <span class="optional">(facultatif)</span></label>
+          <div class="slug-input"><span>linkpulse.io/</span><input id="custom-slug" name="slug" type="text" placeholder="mon-lien" maxlength="24" pattern="[A-Za-z0-9_\x2d]+" title="Lettres, chiffres, tirets et tirets bas uniquement" /></div>
+          <button class="expiration-toggle" id="expiration-toggle" type="button" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="12" rx="2" /><path d="M6.5 3v4m7-4v4M3 9h14" /></svg>Définir une expiration <span class="optional">(facultatif)</span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" /></svg></button>
+          <div class="expiration-fields" id="expiration-fields" hidden>
+            <label><span>Date d’expiration</span><input name="expiry" type="date" /></label>
+            <label><span>Limite de clics</span><input name="clickLimit" type="number" min="1" placeholder="Ex. 100" /></label>
+          </div>
+          <div class="form-error" id="form-error" role="alert" hidden></div>
+          <div class="modal-actions"><button class="cancel-button" id="cancel-modal" type="button">Annuler</button><button class="primary-button" type="submit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>Créer le lien</button></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
