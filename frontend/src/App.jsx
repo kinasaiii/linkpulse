@@ -195,12 +195,63 @@ function CreateLinkModal({ onClose, onCreate }) {
   );
 }
 
+function AuthModal({ initialMode, onClose }) {
+  const [mode, setMode] = useState(initialMode);
+  const [message, setMessage] = useState("");
+  const isSignup = mode === "signup";
+
+  function submit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    if (isSignup && formData.get("password") !== formData.get("confirmPassword")) {
+      setMessage("Les mots de passe ne correspondent pas.");
+      return;
+    }
+    setMessage("L’interface est prête, mais l’authentification nécessite une API backend.");
+  }
+
+  function changeMode(nextMode) {
+    setMode(nextMode);
+    setMessage("");
+  }
+
+  return (
+    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div className="modal-heading">
+          <div>
+            <span className="modal-icon"><Icon name="link" /></span>
+            <div><h2 id="auth-title">{isSignup ? "Créer votre compte" : "Bon retour parmi nous"}</h2><p>{isSignup ? "Rejoignez LinkPulse gratuitement." : "Connectez-vous à votre espace LinkPulse."}</p></div>
+          </div>
+          <button className="modal-close" onClick={onClose} type="button" aria-label="Fermer">×</button>
+        </div>
+        <div className="auth-tabs" role="tablist" aria-label="Type d’authentification">
+          <button className={`auth-tab${!isSignup ? " active" : ""}`} type="button" role="tab" aria-selected={!isSignup} onClick={() => changeMode("login")}>Se connecter</button>
+          <button className={`auth-tab${isSignup ? " active" : ""}`} type="button" role="tab" aria-selected={isSignup} onClick={() => changeMode("signup")}>Créer un compte</button>
+        </div>
+        <form onSubmit={submit}>
+          {isSignup && <><label className="field-label" htmlFor="auth-name">Nom complet</label><div className="auth-input"><input id="auth-name" name="name" type="text" autoComplete="name" placeholder="Ex. Sophie Martin" required /></div></>}
+          <label className="field-label" htmlFor="auth-email">Adresse e-mail</label>
+          <div className="auth-input"><input id="auth-email" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required /></div>
+          <label className="field-label" htmlFor="auth-password">Mot de passe</label>
+          <div className="auth-input"><input id="auth-password" name="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? "8 caractères minimum" : "Votre mot de passe"} minLength={isSignup ? 8 : undefined} required /></div>
+          {isSignup && <><label className="field-label" htmlFor="auth-confirm-password">Confirmer le mot de passe</label><div className="auth-input"><input id="auth-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Répétez votre mot de passe" minLength={8} required /></div></>}
+          {message && <p className="auth-notice" role="status">{message}</p>}
+          <button className="primary-button auth-submit" type="submit">{isSignup ? "Créer mon compte" : "Se connecter"}</button>
+        </form>
+        <p className="auth-switch">{isSignup ? "Vous avez déjà un compte ?" : "Vous n’avez pas encore de compte ?"} <button type="button" onClick={() => changeMode(isSignup ? "login" : "signup")}>{isSignup ? "Se connecter" : "Créer un compte"}</button></p>
+      </section>
+    </div>
+  );
+}
+
 function App() {
   const [links, setLinks] = useState(initialLinks);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("dashboard");
   const [toast, setToast] = useState("");
@@ -215,9 +266,12 @@ function App() {
   const totalClicks = links.reduce((total, link) => total + link.clicks, 0);
 
   useEffect(() => {
-    if (!modalOpen) return undefined;
+    if (!modalOpen && !authMode) return undefined;
     function onKeyDown(event) {
-      if (event.key === "Escape") setModalOpen(false);
+      if (event.key === "Escape") {
+        setModalOpen(false);
+        setAuthMode("");
+      }
     }
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKeyDown);
@@ -225,7 +279,7 @@ function App() {
       document.body.style.overflow = "";
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [modalOpen]);
+  }, [authMode, modalOpen]);
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -293,7 +347,7 @@ function App() {
         <header className="topbar">
           <button className="mobile-menu" type="button" aria-label="Ouvrir la navigation" onClick={() => setMenuOpen((value) => !value)}><Icon name="menu" /></button>
           <div className="breadcrumbs"><span>Espace de travail</span><span className="breadcrumb-divider">/</span><strong>Vue d’ensemble</strong></div>
-          <div className="topbar-actions"><button className="icon-button" type="button" aria-label="Notifications" onClick={() => notify("Aucune nouvelle notification.")}><Icon name="bell" /><span className="notification-dot" /></button><span className="topbar-separator" /><button className="help-button" type="button" onClick={() => notify("Le centre d’aide sera bientôt disponible.")}><span className="help-circle">?</span> Besoin d’aide ?</button></div>
+          <div className="topbar-actions"><button className="auth-topbar-link" type="button" onClick={() => setAuthMode("login")}>Se connecter</button><button className="primary-button auth-topbar-button" type="button" onClick={() => setAuthMode("signup")}>Créer un compte</button><button className="icon-button" type="button" aria-label="Notifications" onClick={() => notify("Aucune nouvelle notification.")}><Icon name="bell" /><span className="notification-dot" /></button><span className="topbar-separator" /><button className="help-button" type="button" onClick={() => notify("Le centre d’aide sera bientôt disponible.")}><span className="help-circle">?</span> Besoin d’aide ?</button></div>
         </header>
 
         <div className="page-content">
@@ -330,6 +384,7 @@ function App() {
         </div>
       </main>
       {modalOpen && <CreateLinkModal onClose={() => setModalOpen(false)} onCreate={createLink} />}
+      {authMode && <AuthModal initialMode={authMode} onClose={() => setAuthMode("")} />}
       <div className={`toast${toast ? " visible" : ""}`} role="status" aria-live="polite">{toast}</div>
     </div>
   );
