@@ -242,6 +242,7 @@ td { height: 48px; border-top: 1px solid #f1f1f5; color: #73758a; font-size: 9px
 .toast { position: fixed; right: 25px; bottom: 24px; z-index: 30; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 11px 15px; border: 1px solid #dfede5; border-radius: 9px; background: #fff; box-shadow: 0 8px 30px #29284714; color: #4b8268; font-size: 11px; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s; }
 .toast.visible { opacity: 1; transform: translateY(0); }
 .toast::before { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: #4eb487; content: ""; }
+.sidebar-backdrop { display: none; }
 
 @media (min-width: 1500px) { .page-content { padding-right: 55px; padding-left: 55px; } }
 @media (max-width: 1120px) {
@@ -310,3 +311,33 @@ td { height: 48px; border-top: 1px solid #f1f1f5; color: #73758a; font-size: 9px
   .breadcrumbs span:first-child, .breadcrumb-divider { display: none; }
   .date-filter { margin-top: 5px; }
 }
+
+@media (max-width: 680px) {
+  .welcome-row { flex-wrap: wrap; }
+  .date-filter { margin-top: 0; font-size: 11px; }
+  .date-filter .chevron { display: block; }
+  .sidebar-backdrop { position: fixed; inset: 0; z-index: 4; display: block; border: 0; background: #24243b55; }
+}
+
+.workspace-copy small, .profile-copy small, .plan-card p, .upgrade-link,
+.nav-item, .nav-count, .breadcrumbs, .help-button, .welcome-subtitle,
+.date-filter, .stat-label, .stat-caption, .stat-change, .stat-bottom-note,
+.panel-header p, .select-button, .chart-legend > span, .y-axis, .x-axis,
+.device-total span, .device-item, .text-link, .tab, .search-box input,
+th, td, .short-link, .destination-link, .status, .table-footer,
+.view-all-button, .page-footer, .field-label, .input-with-icon input,
+.slug-input, .expiration-toggle, .expiration-fields label,
+.expiration-fields input, .cancel-button, .toast {
+  font-size: 12px;
+}
+
+.nav-label { font-size: 10px; }
+.workspace-copy strong, .profile-copy strong, .stat-label { font-size: 13px; }
+.panel-header h2 { font-size: 16px; }
+.stat-caption, .destination-link, .expiration-fields label { font-size: 11px; }
+th { font-size: 10px; }
+.status { font-size: 11px; }
+.links-header .primary-button { font-size: 12px; }
+.search-box kbd { font-size: 10px; }
+.page-footer { font-size: 11px; }
+.link-info { gap: 5px; }
