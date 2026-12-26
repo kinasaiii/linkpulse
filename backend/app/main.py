@@ -4,10 +4,14 @@ from fastapi import FastAPI
 
 # On importe les routes d'inscription et de connexion (fichier auth.py).
 from app.auth import router as auth_router
+from app.links import router as links_router
+
+# On importe la route de redirection (fichier redirect.py).
+from app.redirect import router as redirect_router
 
 # Création de l'application.
 app = FastAPI(title="LinkPulse API")
-
+app.include_router(links_router)
 # On ajoute les routes /auth/register et /auth/login à l'application.
 app.include_router(auth_router)
 
@@ -16,3 +20,7 @@ app.include_router(auth_router)
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+# La redirection doit être ajoutée en dernier, sinon "/{code}" capturerait "/health".
+app.include_router(redirect_router)
