@@ -1,9 +1,14 @@
 # Ce fichier contient la route publique de redirection : GET /{code}.
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.enrichissement import (
+    analyser_user_agent,
+    enrichir_pays_du_clic,
+    ip_visiteur,
+)
 from app.services import LienExpire, LienIntrouvable, resoudre_lien
 
 router = APIRouter(tags=["redirect"])
@@ -18,11 +23,19 @@ PAGE_410 = """<!doctype html>
 
 
 @router.get("/{code}")
-def rediriger(code: str, db: Session = Depends(get_db)):
+def rediriger(
+    code: str,
+    request: Request,
+    taches: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    navigateur, systeme = analyser_user_agent(request.headers.get("user-agent"))
     try:
-        adresse = resoudre_lien(db, code)
+        adresse, clic_id = resoudre_lien(db, code, navigateur, systeme)
     except LienIntrouvable:
         raise HTTPException(404, "Lien introuvable")
     except LienExpire:
         return HTMLResponse(PAGE_410, status_code=410)
+    # Le pays est cherché après la redirection, sans faire attendre le visiteur.
+    taches.add_task(enrichir_pays_du_clic, clic_id, ip_visiteur(request))
     return RedirectResponse(adresse, status_code=302)

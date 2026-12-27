@@ -15,8 +15,12 @@ class LienExpire(Exception):
     """Date dépassée ou quota de clics atteint."""
 
 
-def resoudre_lien(db: Session, code: str) -> str:
-    # Cherche le lien par son code.
+def resoudre_lien(
+    db: Session,
+    code: str,
+    navigateur: str | None = None,
+    systeme: str | None = None,
+) -> tuple[str, int]:
     lien = db.scalar(select(Link).where(Link.code == code))
     if lien is None:
         raise LienIntrouvable
@@ -29,7 +33,6 @@ def resoudre_lien(db: Session, code: str) -> str:
     lien_id = lien.id
 
     # Compte le clic en une seule opération, qui échoue si le quota est atteint.
-    # Cela évite qu'un dernier clic soit compté deux fois.
     resultat = db.execute(
         update(Link)
         .where(
@@ -42,7 +45,8 @@ def resoudre_lien(db: Session, code: str) -> str:
         db.rollback()
         raise LienExpire
 
-    # Enregistre le clic pour les statistiques.
-    db.add(Click(link_id=lien_id))
+    # Enregistre le clic avec le navigateur et le système.
+    clic = Click(link_id=lien_id, browser=navigateur, os=systeme)
+    db.add(clic)
     db.commit()
-    return adresse
+    return adresse, clic.id
