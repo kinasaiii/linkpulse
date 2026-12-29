@@ -1,0 +1,74 @@
+name: CI LinkPulse
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  backend-ci:
+    name: Backend - Linting & Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install black ruff pytest
+
+      - name: Vérifier le formatage (Black)
+        run: black --check .
+
+      - name: Vérifier la qualité du code (Ruff)
+        run: ruff check .
+
+      - name: Lancer les tests (Pytest)
+        run: pytest
+        env:
+          DATABASE_URL: "sqlite:///./test.db"
+          JWT_SECRET: "ci_test_secret_key"
+
+  frontend-ci:
+    name: Frontend - Linting & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier ESLint
+        run: npm run lint
+
+      - name: Vérifier le formatage (Prettier)
+        run: npx prettier --check "src/**/*.{js,jsx,ts,tsx,css}"
+
+      - name: Tester la compilation (Build)
+        run: npm run build
