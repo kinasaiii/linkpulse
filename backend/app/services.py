@@ -26,8 +26,18 @@ def resoudre_lien(
         raise LienIntrouvable
 
     # Expiration par date.
-    if lien.expires_at is not None and lien.expires_at <= datetime.now(timezone.utc):
-        raise LienExpire
+    # if lien.expires_at is not None and lien.expires_at <= datetime.now(timezone.utc):
+    #    raise LienExpire
+
+    # Expiration par date.
+    if lien.expires_at is not None:
+        exp = (
+            lien.expires_at.replace(tzinfo=timezone.utc)
+            if lien.expires_at.tzinfo is None
+            else lien.expires_at
+        )
+        if exp <= datetime.now(timezone.utc):
+            raise LienExpire
 
     adresse = lien.target_url
     lien_id = lien.id
