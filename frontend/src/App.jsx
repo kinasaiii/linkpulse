@@ -1,63 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, "") ?? "";
+const API_BASE_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "") ?? "";
 const SLOW_REQUEST_DELAY = 3000;
 
-const initialLinks = [
-  { slug: "promo-ete-2024", destination: "https://boutique-martin.fr/collections/ete", clicks: 2841, created: "19 déc. 2026", status: "Actif", kind: "active", trend: "M5 13 10 9 14 11 21 4" },
-  { slug: "inscription-newsletter", destination: "https://boutique-martin.fr/newsletter/inscription", clicks: 1624, created: "17 déc. 2026", status: "Actif", kind: "active", trend: "M5 12 9 10 13 12 21 5" },
-  { slug: "guide-deco-maison", destination: "https://blog.boutique-martin.fr/guide-decoration", clicks: 987, created: "15 déc. 2026", status: "Expire bientôt", kind: "expiring", trend: "M5 14 10 8 14 11 21 6" },
-  { slug: "nouvelle-collection", destination: "https://boutique-martin.fr/collections/nouveautes", clicks: 756, created: "12 déc. 2026", status: "Actif", kind: "active", trend: "M5 14 9 12 14 8 21 9" },
-  { slug: "offre-weekend", destination: "https://boutique-martin.fr/offres/weekend", clicks: 342, created: "10 déc. 2026", status: "Expiré", kind: "expired", trend: "M5 7 10 10 14 11 21 14" },
-  { slug: "lookbook-printemps", destination: "https://boutique-martin.fr/lookbook/printemps", clicks: 218, created: "08 déc. 2026", status: "Actif", kind: "active", trend: "M5 14 10 11 14 8 21 5" },
-  { slug: "evenement-boutique", destination: "https://boutique-martin.fr/evenement", clicks: 195, created: "05 déc. 2026", status: "Actif", kind: "active", trend: "M5 13 10 10 14 12 21 6" },
-  { slug: "code-bienvenue", destination: "https://boutique-martin.fr/bienvenue", clicks: 143, created: "02 déc. 2026", status: "Actif", kind: "active", trend: "M5 14 10 12 14 9 21 8" },
-  { slug: "avis-clients", destination: "https://boutique-martin.fr/avis", clicks: 86, created: "30 nov. 2026", status: "Actif", kind: "active", trend: "M5 14 10 11 14 12 21 8" },
-  { slug: "vente-privee", destination: "https://boutique-martin.fr/vente-privee", clicks: 64, created: "25 nov. 2026", status: "Expiré", kind: "expired", trend: "M5 8 10 9 14 13 21 15" },
-  { slug: "instagram-bio", destination: "https://boutique-martin.fr/", clicks: 43, created: "20 nov. 2026", status: "Actif", kind: "active", trend: "M5 14 10 12 14 9 21 6" },
-  { slug: "contact-service-client", destination: "https://boutique-martin.fr/contact", clicks: 31, created: "18 nov. 2026", status: "Actif", kind: "active", trend: "M5 14 10 13 14 10 21 9" },
-];
-
-const demoLinks = initialLinks.map((link) => ({
-  ...link,
-  id: link.slug,
-  shortUrl: `https://linkpulse.io/${link.slug}`,
-}));
-
-const demoLinkAnalytics = {
-  totalClicks: 461,
-  byDay: [
-    { date: "2026-12-18", count: 34 },
-    { date: "2026-12-19", count: 48 },
-    { date: "2026-12-20", count: 41 },
-    { date: "2026-12-21", count: 62 },
-    { date: "2026-12-22", count: 75 },
-    { date: "2026-12-23", count: 93 },
-    { date: "2026-12-24", count: 108 },
-  ],
-  byCountry: [
-    { name: "France", count: 267 },
-    { name: "Belgique", count: 88 },
-    { name: "Canada", count: 65 },
-    { name: "Autres", count: 41 },
-  ],
-  byBrowser: [
-    { name: "Chrome", count: 253 },
-    { name: "Safari", count: 120 },
-    { name: "Firefox", count: 55 },
-    { name: "Autres", count: 33 },
-  ],
-  byOs: [
-    { name: "Android", count: 166 },
-    { name: "iOS", count: 143 },
-    { name: "Windows", count: 97 },
-    { name: "Autres", count: 55 },
-  ],
-};
-
 async function requestApi(path, options = {}, onSlowRequest) {
-  const slowTimer = window.setTimeout(onSlowRequest, SLOW_REQUEST_DELAY);
+  const slowTimer = onSlowRequest ? window.setTimeout(onSlowRequest, SLOW_REQUEST_DELAY) : null;
   try {
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
@@ -67,6 +15,7 @@ async function requestApi(path, options = {}, onSlowRequest) {
         ...options.headers,
       },
     });
+    if (response.status === 204) return null;
     let payload;
     try {
       payload = await response.json();
@@ -80,7 +29,7 @@ async function requestApi(path, options = {}, onSlowRequest) {
         : Array.isArray(detail)
           ? detail.map((item) => typeof item === "string" ? item : item?.msg).filter(Boolean).join(" · ")
           : "";
-      throw new Error(message || `Erreur du serveur (HTTP ${response.status}).`);
+      throw Object.assign(new Error(message || `Erreur du serveur (HTTP ${response.status}).`), { status: response.status });
     }
     return payload;
   } catch (error) {
@@ -90,68 +39,73 @@ async function requestApi(path, options = {}, onSlowRequest) {
     }
     throw error;
   } finally {
-    window.clearTimeout(slowTimer);
+    if (slowTimer !== null) window.clearTimeout(slowTimer);
   }
 }
 
 const linkStatuses = {
-  ACTIF: { label: "Actif", kind: "active" },
-  EXPIRE: { label: "Expiré", kind: "expired" },
-  EPUISE: { label: "Limite atteinte", kind: "expired" },
-  DESACTIVE: { label: "Désactivé", kind: "expired" },
+  active: { label: "Actif", kind: "active" },
+  expired: { label: "Expiré", kind: "expired" },
+  exhausted: { label: "Limite atteinte", kind: "expired" },
 };
 
 function normalizeApiLink(value) {
+  const code = value?.code;
+  const expiresAt = value?.expires_at ?? null;
+  const maxClicks = value?.max_clicks ?? null;
+  const clicks = value?.click_count;
+  const expired = expiresAt !== null && Date.parse(expiresAt) <= Date.now();
+  const exhausted = maxClicks !== null && Number.isFinite(maxClicks) && Number.isFinite(clicks) && clicks >= maxClicks;
+  const status = expired ? "expired" : exhausted ? "exhausted" : "active";
+  const createdAt = value?.created_at;
   if (
     !value ||
-    (typeof value.id !== "number" && typeof value.id !== "string") ||
-    typeof value.code !== "string" ||
+    typeof code !== "string" ||
     typeof value.short_url !== "string" ||
-    typeof value.original_url !== "string" ||
-    !Number.isFinite(value.click_count) ||
-    typeof value.created_at !== "string" ||
-    !Number.isFinite(Date.parse(value.created_at)) ||
-    !linkStatuses[value.status] ||
-    (value.max_clicks !== null && !Number.isFinite(value.max_clicks)) ||
-    (value.expires_at !== null && typeof value.expires_at !== "string")
+    (typeof value.target_url !== "string" && typeof value.original_url !== "string") ||
+    !Number.isFinite(clicks) ||
+    !linkStatuses[status] ||
+    (maxClicks !== null && !Number.isFinite(maxClicks)) ||
+    (expiresAt !== null && (typeof expiresAt !== "string" || !Number.isFinite(Date.parse(expiresAt)))) ||
+    (createdAt != null && (typeof createdAt !== "string" || !Number.isFinite(Date.parse(createdAt))))
   ) {
     throw new Error("Le serveur a renvoyé un lien dans un format inattendu.");
   }
   return {
-    id: value.id,
-    slug: value.code,
+    id: code,
+    slug: code,
     shortUrl: value.short_url,
-    destination: value.original_url,
-    clicks: value.click_count,
-    maxClicks: value.max_clicks,
-    expiresAt: value.expires_at,
-    created: new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value.created_at)),
-    status: linkStatuses[value.status].label,
-    kind: linkStatuses[value.status].kind,
+    destination: value.target_url ?? value.original_url,
+    clicks,
+    maxClicks,
+    expiresAt,
+    created: createdAt ? new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(createdAt)) : "—",
+    status: linkStatuses[status].label,
+    kind: linkStatuses[status].kind,
   };
 }
 
 function normalizeAnalytics(value) {
-  const isCountList = (items) => Array.isArray(items) && items.every((item) => (
-    item && typeof item.name === "string" && Number.isFinite(item.count)
-  ));
+  const normalizeCountList = (items) => {
+    if (!Array.isArray(items) || !items.every((item) => item && (typeof item.label === "string" || typeof item.name === "string") && Number.isFinite(item.count))) {
+      throw new Error("Le serveur a renvoyé des statistiques dans un format inattendu.");
+    }
+    return items.map((item) => ({ name: item.name ?? item.label, count: item.count }));
+  };
   if (
     !value ||
     !Number.isFinite(value.total_clicks) ||
     !Array.isArray(value.by_day) ||
-    !value.by_day.every((item) => item && typeof item.date === "string" && Number.isFinite(item.count)) ||
-    !isCountList(value.by_browser) ||
-    !isCountList(value.by_os) ||
-    !isCountList(value.by_country)
+    !value.by_day.every((item) => item && typeof item.date === "string" && Number.isFinite(item.count))
   ) {
     throw new Error("Le serveur a renvoyé des statistiques dans un format inattendu.");
   }
   return {
     totalClicks: value.total_clicks,
     byDay: value.by_day,
-    byBrowser: value.by_browser,
-    byOs: value.by_os,
-    byCountry: value.by_country,
+    byBrowser: normalizeCountList(value.by_browser),
+    byOs: normalizeCountList(value.by_os),
+    byCountry: normalizeCountList(value.by_country),
   };
 }
 
@@ -171,15 +125,14 @@ function Icon({ name, className = "" }) {
     help: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1-2 1.3-2 2.9m0 3h.01" /></>,
     calendar: <><rect x="3" y="5" width="14" height="12" rx="2" /><path d="M6.5 3v4m7-4v4M3 9h14" /></>,
     search: <><circle cx="8.8" cy="8.8" r="5.8" /><path d="m13.2 13.2 4 4" /></>,
-    bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" />,
     copy: <><rect x="7" y="7" width="9" height="10" rx="1.5" /><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v8A1.5 1.5 0 0 0 4.5 14H7" /></>,
+    delete: <><path d="M4 6h12M9 6V4h4v2m1 0-.8 10H6.8L6 6m3 3v4m3-4v4" /></>,
     plus: <path d="M10 4v12M4 10h12" />,
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,
     arrow: <><path d="M7 17 17 7M7 7h10v10" /></>,
     trend: <><path d="M4 18 9 13l4 3 7-9" /><path d="M14 7h6v6" /></>,
     chevron: <path d="m5 7.5 5 5 5-5" />,
     more: <><circle cx="4" cy="10" r="1" /><circle cx="10" cy="10" r="1" /><circle cx="16" cy="10" r="1" /></>,
-    star: <path d="m10 2 2 5 5 .5-3.8 3.2 1.2 5-4.4-2.7-4.4 2.7 1.2-5L3 7.5 8 7l2-5Z" />,
     qr: <><rect x="3" y="3" width="5" height="5" rx=".5" /><rect x="12" y="3" width="5" height="5" rx=".5" /><rect x="3" y="12" width="5" height="5" rx=".5" /><path d="M12 12h2v2h-2zm4 0h1v1h-1zm-4 4h1v1h-1zm3-1h2v2h-2z" /></>,
   };
 
@@ -200,38 +153,24 @@ function Brand({ href = "#dashboard" }) {
 }
 
 function Sidebar({ linksCount, isOpen, activeSection, onNavigate, user }) {
-  const profileName = user?.email ?? "Sophie Martin";
+  const profileName = user?.email ?? "Visiteur";
 
   return (
     <>
       {isOpen && <button className="sidebar-backdrop" aria-label="Fermer la navigation" onClick={onNavigate} />}
       <aside className={`sidebar${isOpen ? " open" : ""}`}>
         <Brand />
-        <div className="workspace-switcher">
-          <span className="workspace-avatar">S</span>
-          <span className="workspace-copy"><strong>Studio Martin</strong><small>Espace personnel</small></span>
-          <Icon name="chevron" className="chevron" />
-        </div>
         <p className="nav-label">ESPACE DE TRAVAIL</p>
         <nav className="primary-nav" aria-label="Navigation principale">
           <a className={`nav-item${activeSection === "dashboard" ? " active" : ""}`} href="#dashboard" onClick={() => onNavigate("dashboard")}><Icon name="grid" /><span>Vue d’ensemble</span></a>
           <a className={`nav-item${activeSection === "links" ? " active" : ""}`} href="#links" onClick={() => onNavigate("links")}><Icon name="link" /><span>Mes liens</span><span className="nav-count">{linksCount}</span></a>
           <a className={`nav-item${activeSection === "analytics" ? " active" : ""}`} href="#analytics" onClick={() => onNavigate("analytics")}><Icon name="chart" /><span>Analytiques</span></a>
-          <a className={`nav-item${activeSection === "help" ? " active" : ""}`} href="#help" onClick={(event) => { event.preventDefault(); onNavigate("help"); }}><Icon name="help" /><span>Centre d’aide</span></a>
         </nav>
-
         <div className="sidebar-bottom">
-          <div className="plan-card">
-            <div className="plan-card-heading"><span className="plan-icon"><Icon name="star" /></span><strong>Offre gratuite</strong></div>
-            <p>Vous avez utilisé <b>{linksCount}</b> liens sur <b>25</b>.</p>
-            <div className="plan-progress"><span style={{ width: `${Math.min((linksCount / 25) * 100, 100)}%` }} /></div>
-            <a href="#upgrade" className="upgrade-link">Découvrir les offres <span aria-hidden="true">→</span></a>
+          <div className="profile-button">
+            <span className="profile-avatar">{user ? profileName.slice(0, 2).toUpperCase() : "?"}</span>
+            <span className="profile-copy"><strong>{profileName}</strong><small>{user ? "Compte connecté" : "Non connecté"}</small></span>
           </div>
-          <button className="profile-button" type="button">
-            <span className="profile-avatar">{user ? profileName.slice(0, 2).toUpperCase() : "SM"}</span>
-            <span className="profile-copy"><strong>{profileName}</strong><small>{user ? "Compte connecté" : "Compte personnel"}</small></span>
-            <Icon name="more" className="more-icon" />
-          </button>
         </div>
       </aside>
     </>
@@ -249,50 +188,55 @@ function StatCard({ title, value, change, caption, icon, tone, children }) {
   );
 }
 
-function ActivityChart() {
+function ActivityChart({ items }) {
+  const width = 700;
+  const height = 170;
+  const max = Math.max(1, ...items.map((item) => item.count));
+  const points = items.map((item, index) => ({
+    x: items.length === 1 ? width / 2 : (index / (items.length - 1)) * width,
+    y: height - (item.count / max) * (height - 12) - 6,
+  }));
+  const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
+  const areaPath = points.length ? `${linePath} L${width} ${height} L0 ${height}Z` : "";
+  const labelStep = Math.max(1, Math.ceil(items.length / 7));
+
   return (
     <div className="activity-chart">
-      <div className="y-axis"><span>2 000</span><span>1 500</span><span>1 000</span><span>500</span><span>0</span></div>
-      <div className="plot">
+      {items.length ? <div className="plot">
         <div className="grid-lines"><i /><i /><i /><i /><i /></div>
-        <svg viewBox="0 0 700 190" preserveAspectRatio="none" role="img" aria-label="Graphique des clics sur les sept derniers jours">
+        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Évolution réelle des clics sur les 30 derniers jours">
           <defs><linearGradient id="area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#7367f0" stopOpacity=".18" /><stop offset="100%" stopColor="#7367f0" stopOpacity="0" /></linearGradient></defs>
-          <path className="activity-area" d="M0 143 C32 130 40 122 67 126 S102 133 117 112 S158 88 175 101 S210 117 233 92 S274 83 292 91 S332 104 350 71 S390 59 408 79 S449 87 467 65 S508 74 525 51 S566 41 583 58 S623 49 642 27 S679 30 700 12 V190 H0Z" />
-          <path className="activity-line" d="M0 143 C32 130 40 122 67 126 S102 133 117 112 S158 88 175 101 S210 117 233 92 S274 83 292 91 S332 104 350 71 S390 59 408 79 S449 87 467 65 S508 74 525 51 S566 41 583 58 S623 49 642 27 S679 30 700 12" />
-          <circle cx="700" cy="12" r="5" className="chart-point" />
+          <path className="activity-area" d={areaPath} />
+          <path className="activity-line" d={linePath} />
+          {points.filter((_, index) => index % labelStep === 0 || index === points.length - 1).map((point) => <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="4" className="chart-point" />)}
         </svg>
-        <div className="x-axis"><span>Lun.</span><span>Mar.</span><span>Mer.</span><span>Jeu.</span><span>Ven.</span><span>Sam.</span><span>Dim.</span></div>
-      </div>
+        <div className="x-axis">{items.filter((_, index) => index % labelStep === 0 || index === items.length - 1).map((item) => <span key={item.date}>{new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</span>)}</div>
+      </div> : <p className="analytics-no-data">Aucune donnée de clic pour cette période.</p>}
     </div>
   );
 }
 
-function VisitorsPanel() {
-  const devices = [
-    { name: "Mobile", percent: "58 %", count: "3 968", color: "mobile" },
-    { name: "Ordinateur", percent: "32 %", count: "2 189", color: "desktop" },
-    { name: "Tablette", percent: "10 %", count: "685", color: "tablet" },
-  ];
-
+function VisitorsPanel({ stats }) {
   return (
     <article className="panel sources-panel">
-      <div className="panel-header"><div><h2>Vos visiteurs</h2><p>Les appareils les plus utilisés</p></div><button className="more-button" type="button" aria-label="Plus d’options">···</button></div>
-      <div className="device-total"><strong>6 842</strong><span>visiteurs cette semaine</span></div>
-      <div className="device-bar" aria-label="Répartition des appareils : mobile 58 %, ordinateur 32 %, tablette 10 %"><span className="device-mobile" /><span className="device-desktop" /><span className="device-tablet" /></div>
-      <div className="device-list">{devices.map((device) => <div className="device-item" key={device.name}><span className="device-label"><i className={`device-dot dot-${device.color}`} />{device.name}</span><strong>{device.percent}</strong><span className="device-count">{device.count}</span></div>)}</div>
-      <a className="text-link" href="#analytics">Voir les statistiques détaillées <span aria-hidden="true">→</span></a>
+      <div className="panel-header"><div><h2>Sources des clics</h2><p>Répartition issue des statistiques API</p></div></div>
+      <div className="source-breakdowns">
+        <AnalyticsBreakdown title="Navigateurs" items={stats.byBrowser} />
+        <AnalyticsBreakdown title="Systèmes" items={stats.byOs} />
+        <AnalyticsBreakdown title="Pays" items={stats.byCountry} />
+      </div>
     </article>
   );
 }
 
-function LinkRow({ link, onCopy, onDetails, onQrCode }) {
+function LinkRow({ link, onCopy, onDetails, onQrCode, onDelete }) {
   return (
     <tr>
       <td><div className="link-cell"><span className="link-favicon"><Icon name="link" /></span><span className="link-info"><span className="short-link">{link.shortUrl}</span><span className="destination-link">{link.destination}</span></span></div></td>
       <td><span className="clicks-cell">{link.clicks.toLocaleString("fr-FR")}{link.trend && <svg className="click-mini" viewBox="0 0 25 16" aria-hidden="true"><path d={link.trend} /></svg>}</span></td>
       <td>{link.created}</td>
       <td><span className={`status status-${link.kind}`}>{link.status}</span></td>
-      <td><span className="row-actions"><button className="row-action" type="button" onClick={() => onCopy(link)} aria-label={`Copier ${link.shortUrl}`}><Icon name="copy" /></button><button className="row-action qr-row-action" type="button" onClick={() => onQrCode(link)}><Icon name="qr" /><span>QR code</span></button><button className="row-action" type="button" onClick={() => onDetails(link)} aria-label={`Voir les détails de ${link.shortUrl}`}><Icon name="more" /></button></span></td>
+      <td><span className="row-actions"><button className="row-action" type="button" onClick={() => onCopy(link)} aria-label={`Copier ${link.shortUrl}`}><Icon name="copy" /></button><button className="row-action qr-row-action" type="button" onClick={() => onQrCode(link)}><Icon name="qr" /><span>QR code</span></button><button className="row-action" type="button" onClick={() => onDetails(link)} aria-label={`Voir les détails de ${link.shortUrl}`}><Icon name="chart" /></button><button className="row-action delete-row-action" type="button" onClick={() => onDelete(link)} aria-label={`Supprimer ${link.shortUrl}`}><Icon name="delete" /></button></span></td>
     </tr>
   );
 }
@@ -300,7 +244,7 @@ function LinkRow({ link, onCopy, onDetails, onQrCode }) {
 function QRCodeModal({ link, onClose }) {
   const [image, setImage] = useState("");
   const [error, setError] = useState("");
-  const shortUrl = link.shortUrl ?? `https://linkpulse.io/${link.slug}`;
+  const shortUrl = link.shortUrl;
 
   useEffect(() => {
     let cancelled = false;
@@ -405,18 +349,19 @@ function AnalyticsBreakdown({ title, items }) {
 }
 
 function LinkAnalyticsModal({ link, onClose, accessToken }) {
-  const [stats, setStats] = useState(() => API_BASE_URL ? null : demoLinkAnalytics);
-  const [loading, setLoading] = useState(Boolean(API_BASE_URL));
+  const linkCode = link.slug;
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [slowRequest, setSlowRequest] = useState(false);
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    if (!API_BASE_URL) return undefined;
+    if (!API_BASE_URL || !accessToken) return undefined;
     const controller = new AbortController();
-    requestApi(`/api/links/${encodeURIComponent(link.id)}/stats?days=30`, {
+    requestApi(`/links/${encodeURIComponent(linkCode)}/stats`, {
       signal: controller.signal,
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+      headers: { Authorization: `Bearer ${accessToken}` },
     }, () => setSlowRequest(true))
       .then((payload) => setStats(normalizeAnalytics(payload)))
       .catch((requestError) => {
@@ -431,7 +376,7 @@ function LinkAnalyticsModal({ link, onClose, accessToken }) {
         }
       });
     return () => controller.abort();
-  }, [accessToken, link.id, retryCount]);
+  }, [accessToken, linkCode, retryCount]);
 
   function retryStats() {
     setStats(null);
@@ -451,14 +396,13 @@ function LinkAnalyticsModal({ link, onClose, accessToken }) {
           </div>
           <button className="modal-close" onClick={onClose} type="button" aria-label="Fermer">×</button>
         </div>
-        {!API_BASE_URL && <div className="analytics-demo-note">Données de démonstration — les statistiques réelles seront fournies par l’API.</div>}
-        {loading ? <div className="analytics-loading" role="status"><span className="loading-spinner" /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Chargement des statistiques…"}</span></div> : error ? <div className="links-load-error" role="alert"><strong>Impossible de charger les statistiques</strong><span>{error}</span><button className="cancel-button" type="button" onClick={retryStats}>Réessayer</button></div> : stats && <>
+        {loading ? <div className="analytics-loading" role="status"><span className="loading-spinner" /><span>{slowRequest ? "Le serveur met plus de temps à répondre ; veuillez patienter." : "Chargement des statistiques…"}</span></div> : error ? <div className="links-load-error" role="alert"><strong>Impossible de charger les statistiques</strong><span>{error}</span><button className="cancel-button" type="button" onClick={retryStats}>Réessayer</button></div> : stats && <>
           <div className="analytics-summary">
             <div><span>Clics au total</span><strong>{stats.totalClicks.toLocaleString("fr-FR")}</strong></div>
             <div><span>Statut</span><strong className={`status status-${link.kind}`}>{link.status}</strong></div>
           </div>
           <section className="analytics-trend-panel">
-            <div className="analytics-section-heading"><div><h3>Évolution des clics</h3><p>{API_BASE_URL ? "Activité sur les 30 derniers jours" : "Activité de démonstration"}</p></div><strong>{stats.totalClicks.toLocaleString("fr-FR")} <small>clics</small></strong></div>
+            <div className="analytics-section-heading"><div><h3>Évolution des clics</h3><p>Activité sur les 30 derniers jours</p></div><strong>{stats.totalClicks.toLocaleString("fr-FR")} <small>clics</small></strong></div>
             <AnalyticsTrendChart items={stats.byDay} />
           </section>
           <div className="analytics-breakdowns">
@@ -514,8 +458,8 @@ function CreateLinkModal({ onClose, onCreate, isSubmitting, slowRequest }) {
       return;
     }
     const cleanSlug = slug.trim();
-    if (cleanSlug && !/^[A-Za-z0-9_-]+$/.test(cleanSlug)) {
-      setError("Le lien personnalisé ne peut contenir que des lettres, chiffres et tirets.");
+    if (cleanSlug && !/^[A-Za-z0-9_-]{3,32}$/.test(cleanSlug)) {
+      setError("L’alias doit contenir 3 à 32 lettres, chiffres, tirets ou tirets bas.");
       return;
     }
     const createError = await onCreate({ destination: parsedUrl.href, slug: cleanSlug, expiry, clickLimit });
@@ -530,7 +474,7 @@ function CreateLinkModal({ onClose, onCreate, isSubmitting, slowRequest }) {
           <label className="field-label" htmlFor="destination-url">URL de destination <span>*</span></label>
           <div className="input-with-icon"><Icon name="link" /><input id="destination-url" type="url" value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="https://exemple.com/ma-page" required autoFocus /></div>
           <label className="field-label" htmlFor="custom-slug">Personnaliser votre lien <span className="optional">(facultatif)</span></label>
-          <div className="slug-input"><span>linkpulse.io/</span><input id="custom-slug" value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="mon-lien" maxLength={24} /></div>
+          <div className="slug-input"><input id="custom-slug" value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="Alias personnalisé" maxLength={32} /></div>
           <button className="expiration-toggle" type="button" aria-expanded={showLimits} onClick={() => setShowLimits((value) => !value)}><Icon name="calendar" />Définir une expiration <span className="optional">(facultatif)</span><Icon name="chevron" className={`chevron${showLimits ? " expanded" : ""}`} /></button>
           {showLimits && <div className="expiration-fields"><label><span>Date d’expiration</span><input type="date" value={expiry} onChange={(event) => setExpiry(event.target.value)} /></label><label><span>Limite de clics</span><input type="number" min="1" value={clickLimit} onChange={(event) => setClickLimit(event.target.value)} placeholder="Ex. 100" /></label></div>}
           {isSubmitting && <div className="loading-message create-loading" role="status"><span className="loading-spinner" /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Création de votre lien…"}</span></div>}
@@ -568,11 +512,11 @@ function AuthModal({ initialMode, onClose, onAuthenticated }) {
     setMessage("");
     try {
       if (isSignup) {
-        const result = await requestApi("/api/auth/register", {
+        const result = await requestApi("/auth/register", {
           method: "POST",
           body: JSON.stringify({ email, password }),
         }, () => setSlowRequest(true));
-        if (!result || (typeof result.id !== "number" && typeof result.id !== "string") || result.email !== email) {
+        if (!result || (typeof result.id !== "number" && typeof result.id !== "string") || typeof result.email !== "string" || result.email.toLowerCase() !== email.toLowerCase()) {
           throw new Error("Le serveur a renvoyé une confirmation d’inscription invalide.");
         }
         setMode("login");
@@ -580,19 +524,14 @@ function AuthModal({ initialMode, onClose, onAuthenticated }) {
         return;
       }
 
-      const session = await requestApi("/api/auth/login", {
+      const session = await requestApi("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       }, () => setSlowRequest(true));
       if (!session || typeof session.access_token !== "string" || session.token_type !== "bearer") {
         throw new Error("Le serveur a renvoyé un jeton de connexion invalide.");
       }
-      const user = await requestApi("/api/auth/me", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      }, () => setSlowRequest(true));
-      if (!user || (typeof user.id !== "number" && typeof user.id !== "string") || typeof user.email !== "string") {
-        throw new Error("Le serveur a renvoyé un profil utilisateur invalide.");
-      }
+      const user = { email };
       onAuthenticated({ accessToken: session.access_token, user });
       onClose();
     } catch (error) {
@@ -614,7 +553,7 @@ function AuthModal({ initialMode, onClose, onAuthenticated }) {
         <div className="modal-heading">
           <div>
             <span className="modal-icon"><Icon name="link" /></span>
-            <div><h2 id="auth-title">{isSignup ? "Créer votre compte" : "Bon retour parmi nous"}</h2><p>{isSignup ? "Rejoignez LinkPulse gratuitement." : "Connectez-vous à votre espace LinkPulse."}</p></div>
+            <div><h2 id="auth-title">{isSignup ? "Créer votre compte" : "Bon retour parmi nous"}</h2><p>{isSignup ? "Créez un accès à votre espace LinkPulse." : "Connectez-vous à votre espace LinkPulse."}</p></div>
           </div>
           <button className="modal-close" onClick={onClose} type="button" aria-label="Fermer">×</button>
         </div>
@@ -639,12 +578,18 @@ function AuthModal({ initialMode, onClose, onAuthenticated }) {
 }
 
 function App() {
-  const [links, setLinks] = useState(() => API_BASE_URL ? [] : demoLinks);
-  const [accessToken, setAccessToken] = useState("");
-  const [currentUser, setCurrentUser] = useState(null);
+  const [healthState, setHealthState] = useState(API_BASE_URL ? "checking" : "error");
+  const [healthError, setHealthError] = useState(API_BASE_URL ? "" : "VITE_API_URL n’est pas configurée. Définissez l’adresse de l’API puis redémarrez Vite.");
+  const [healthSlowRequest, setHealthSlowRequest] = useState(false);
+  const [healthRetry, setHealthRetry] = useState(0);
+  const [links, setLinks] = useState([]);
+  const [accessToken, setAccessToken] = useState(() => window.localStorage.getItem("linkpulse_access_token") ?? "");
+  const [currentUser, setCurrentUser] = useState(() => {
+    const email = window.localStorage.getItem("linkpulse_user_email");
+    return email ? { email } : null;
+  });
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [apiQuery, setApiQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [qrLink, setQrLink] = useState(null);
@@ -654,12 +599,36 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("dashboard");
   const [toast, setToast] = useState("");
-  const [linksLoading, setLinksLoading] = useState(Boolean(API_BASE_URL));
+  const [linksLoading, setLinksLoading] = useState(() => Boolean(window.localStorage.getItem("linkpulse_access_token")));
   const [linksSlowRequest, setLinksSlowRequest] = useState(false);
   const [linksError, setLinksError] = useState("");
   const [reloadLinks, setReloadLinks] = useState(0);
+  const [dashboardStats, setDashboardStats] = useState({ totalClicks: 0, byDay: [], byBrowser: [], byOs: [], byCountry: [] });
+  const [dashboardStatsLoading, setDashboardStatsLoading] = useState(() => Boolean(window.localStorage.getItem("linkpulse_access_token")));
+  const [dashboardStatsError, setDashboardStatsError] = useState("");
+  const [statsRetry, setStatsRetry] = useState(0);
   const [createLoading, setCreateLoading] = useState(false);
   const [createSlowRequest, setCreateSlowRequest] = useState(false);
+
+  useEffect(() => {
+    if (!API_BASE_URL) return undefined;
+    const controller = new AbortController();
+    requestApi("/health", { signal: controller.signal }, () => setHealthSlowRequest(true))
+      .then((payload) => {
+        if (payload?.status !== "ok") throw new Error("L’API a répondu, mais son état de santé est invalide.");
+        setHealthState("ready");
+      })
+      .catch((error) => {
+        if (!(error instanceof Error && error.name === "AbortError")) {
+          setHealthError(error instanceof Error ? error.message : "Le backend est injoignable.");
+          setHealthState("error");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setHealthSlowRequest(false);
+      });
+    return () => controller.abort();
+  }, [healthRetry]);
 
   const filteredLinks = useMemo(() => links.filter((link) => {
     const matchesFilter = filter === "all" || (filter === "active" ? link.kind !== "expired" : link.kind === "expired");
@@ -667,21 +636,15 @@ function App() {
     return matchesFilter && matchesQuery;
   }), [filter, links, query]);
   const visibleLinks = showAll ? filteredLinks : filteredLinks.slice(0, 5);
-  const activeCount = links.filter((link) => link.kind !== "expired").length;
   const totalClicks = links.reduce((total, link) => total + link.clicks, 0);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setApiQuery(query.trim()), 250);
-    return () => window.clearTimeout(timer);
-  }, [query]);
-
-  useEffect(() => {
-    if (!API_BASE_URL) return undefined;
+    if (healthState !== "ready") return undefined;
+    if (!accessToken) return undefined;
     const controller = new AbortController();
-    const params = new URLSearchParams({ q: apiQuery, status: filter === "active" ? "ACTIF" : "" });
-    requestApi(`/api/links?${params.toString()}`, {
+    requestApi("/links", {
       signal: controller.signal,
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+      headers: { Authorization: `Bearer ${accessToken}` },
     }, () => setLinksSlowRequest(true))
       .then((payload) => {
         if (!Array.isArray(payload)) {
@@ -693,6 +656,17 @@ function App() {
       .catch((error) => {
         if (!(error instanceof Error && error.name === "AbortError")) {
           setLinksError(error instanceof Error ? error.message : "Le chargement des liens a échoué.");
+          setDashboardStatsLoading(false);
+          if (error?.status === 401) {
+            window.localStorage.removeItem("linkpulse_access_token");
+            window.localStorage.removeItem("linkpulse_user_email");
+            setAccessToken("");
+            setCurrentUser(null);
+            setLinks([]);
+            setLinksError("");
+            setDashboardStats({ totalClicks: 0, byDay: [], byBrowser: [], byOs: [], byCountry: [] });
+            notify("Votre session a expiré. Connectez-vous à nouveau.");
+          }
         }
       })
       .finally(() => {
@@ -702,7 +676,57 @@ function App() {
         }
       });
     return () => controller.abort();
-  }, [accessToken, apiQuery, filter, reloadLinks]);
+  }, [accessToken, healthState, reloadLinks]);
+
+  useEffect(() => {
+      if (healthState !== "ready" || !accessToken || linksLoading || linksError) return undefined;
+      const controller = new AbortController();
+      Promise.all(links.map((link) => requestApi(`/links/${encodeURIComponent(link.slug)}/stats`, {
+        signal: controller.signal,
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }).then(normalizeAnalytics)))
+        .then((results) => {
+          const byDay = new Map();
+          const byBrowser = new Map();
+          const byOs = new Map();
+          const byCountry = new Map();
+          let total = 0;
+          for (const result of results) {
+            total += result.totalClicks;
+            for (const item of result.byDay) byDay.set(item.date, (byDay.get(item.date) ?? 0) + item.count);
+            for (const item of result.byBrowser) byBrowser.set(item.name, (byBrowser.get(item.name) ?? 0) + item.count);
+            for (const item of result.byOs) byOs.set(item.name, (byOs.get(item.name) ?? 0) + item.count);
+            for (const item of result.byCountry) byCountry.set(item.name, (byCountry.get(item.name) ?? 0) + item.count);
+          }
+          const toList = (items) => [...items].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+          setDashboardStats({
+            totalClicks: total,
+            byDay: [...byDay].map(([date, count]) => ({ date, count })).sort((a, b) => a.date.localeCompare(b.date)),
+            byBrowser: toList(byBrowser),
+            byOs: toList(byOs),
+            byCountry: toList(byCountry),
+          });
+          setDashboardStatsError("");
+        })
+        .catch((error) => {
+          if (!(error instanceof Error && error.name === "AbortError")) {
+            setDashboardStatsError(error instanceof Error ? error.message : "Le chargement des statistiques a échoué.");
+            if (error?.status === 401) {
+              window.localStorage.removeItem("linkpulse_access_token");
+              window.localStorage.removeItem("linkpulse_user_email");
+              setAccessToken("");
+              setCurrentUser(null);
+              setLinks([]);
+              setDashboardStats({ totalClicks: 0, byDay: [], byBrowser: [], byOs: [], byCountry: [] });
+              notify("Votre session a expiré. Connectez-vous à nouveau.");
+            }
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setDashboardStatsLoading(false);
+        });
+      return () => controller.abort();
+  }, [accessToken, healthState, links, linksError, linksLoading, statsRetry]);
 
   useEffect(() => {
     if (!modalOpen && !authMode && !analyticsLink && !qrLink) return undefined;
@@ -757,7 +781,6 @@ function App() {
   function navigate(section) {
     setActiveSection(section);
     setMenuOpen(false);
-    if (section === "help") notify("Le centre d’aide sera bientôt disponible.");
   }
 
   function navigateHome() {
@@ -767,6 +790,7 @@ function App() {
 
   function retryLinkLoad() {
     setLinksLoading(true);
+    setDashboardStatsLoading(true);
     setLinksSlowRequest(false);
     setLinksError("");
     setReloadLinks((value) => value + 1);
@@ -775,93 +799,76 @@ function App() {
   function changeLinkFilter(value) {
     setFilter(value);
     setShowAll(false);
-    if (API_BASE_URL) {
-      setLinksLoading(true);
-      setLinksSlowRequest(false);
-      setLinksError("");
-    }
   }
 
   function changeSearchQuery(value) {
     setQuery(value);
     setShowAll(false);
-    if (API_BASE_URL) {
-      setLinksLoading(true);
-      setLinksSlowRequest(false);
-      setLinksError("");
-    }
   }
 
   async function copyLink(link) {
     try {
-      await navigator.clipboard.writeText(link.shortUrl ?? `https://linkpulse.io/${link.slug}`);
+      await navigator.clipboard.writeText(link.shortUrl);
       notify("Lien copié dans le presse-papiers !");
     } catch {
-      notify(`Votre lien : ${link.shortUrl ?? `https://linkpulse.io/${link.slug}`}`);
+      notify(`Votre lien : ${link.shortUrl}`);
     }
   }
 
   function handleAuthenticated({ accessToken: token, user }) {
+    window.localStorage.setItem("linkpulse_access_token", token);
+    window.localStorage.setItem("linkpulse_user_email", user.email);
     setAccessToken(token);
     setCurrentUser(user);
-    setLinksLoading(Boolean(API_BASE_URL));
+    setLinksLoading(true);
     setLinksSlowRequest(false);
     setLinksError("");
+    setDashboardStats({ totalClicks: 0, byDay: [], byBrowser: [], byOs: [], byCountry: [] });
+    setDashboardStatsLoading(true);
+    setDashboardStatsError("");
     notify(`Connecté en tant que ${user.email}.`);
   }
 
   function logout() {
+    window.localStorage.removeItem("linkpulse_access_token");
+    window.localStorage.removeItem("linkpulse_user_email");
     setAccessToken("");
     setCurrentUser(null);
-    setLinks(API_BASE_URL ? [] : demoLinks);
+    setLinks([]);
+    setDashboardStats({ totalClicks: 0, byDay: [], byBrowser: [], byOs: [], byCountry: [] });
+    setDashboardStatsLoading(false);
+    setDashboardStatsError("");
     notify("Vous êtes déconnecté.");
   }
 
   async function createLink({ destination, slug, expiry, clickLimit }) {
-    const requestedSlug = slug || Math.random().toString(36).slice(2, 7);
-    if (links.some((link) => link.slug.toLowerCase() === requestedSlug.toLowerCase())) {
-      return "Ce nom de lien est déjà utilisé. Essayez-en un autre.";
-    }
+    if (!accessToken) return "Connectez-vous pour créer un lien.";
     setCreateLoading(true);
     setCreateSlowRequest(false);
     try {
-      let newLink;
-      if (API_BASE_URL) {
-        const payload = await requestApi("/api/links", {
-          method: "POST",
-          headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-          body: JSON.stringify({
-            original_url: destination,
-            ...(slug ? { alias: slug } : {}),
-            ...(expiry ? { expires_at: new Date(`${expiry}T23:59:59`).toISOString() } : {}),
-            ...(clickLimit ? { max_clicks: Number(clickLimit) } : {}),
-          }),
-        }, () => setCreateSlowRequest(true));
-        if (!payload || !payload.code) {
-          throw new Error("Le serveur n’a pas renvoyé le lien créé.");
-        }
-        newLink = normalizeApiLink(payload);
-      } else {
-        const expires = Boolean(expiry || clickLimit);
-        newLink = {
-          id: requestedSlug,
-          slug: requestedSlug,
-          shortUrl: `https://linkpulse.io/${requestedSlug}`,
-          destination,
-          clicks: 0,
-          created: new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" }).format(new Date()),
-          status: expires ? "Expire bientôt" : "Actif",
-          kind: expires ? "expiring" : "active",
-          trend: "M5 13 10 10 14 12 21 7",
-        };
+      const payload = await requestApi("/links", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify({
+          url: destination,
+          ...(slug ? { alias: slug } : {}),
+          ...(expiry ? { expires_at: new Date(`${expiry}T23:59:59`).toISOString() } : {}),
+          ...(clickLimit ? { max_clicks: Number(clickLimit) } : {}),
+        }),
+      }, () => setCreateSlowRequest(true));
+      if (!payload?.code) {
+        throw new Error("Le serveur n’a pas renvoyé le lien créé.");
       }
+      const newLink = normalizeApiLink(payload);
       setLinks((current) => [newLink, ...current.filter((link) => link.slug !== newLink.slug)]);
+      setDashboardStatsLoading(true);
+      setDashboardStatsError("");
       setFilter("all");
       setQuery("");
       setShowAll(false);
       setModalOpen(false);
       setQrLink(newLink);
-      notify(API_BASE_URL ? `Votre lien ${newLink.shortUrl} est prêt !` : `Lien créé en mode démonstration : ${newLink.shortUrl}`);
+      notify(`Votre lien ${newLink.shortUrl} est prêt !`);
       return "";
     } catch (error) {
       return error instanceof Error ? error.message : "La création du lien a échoué.";
@@ -871,35 +878,66 @@ function App() {
     }
   }
 
+  async function deleteLink(link) {
+    if (!window.confirm(`Supprimer le lien ${link.shortUrl} ?`)) return;
+    try {
+      await requestApi(`/links/${encodeURIComponent(link.slug)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      setLinks((current) => current.filter((item) => item.slug !== link.slug));
+      setDashboardStatsLoading(true);
+      setDashboardStatsError("");
+      notify("Le lien a été supprimé.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "La suppression du lien a échoué.");
+    }
+  }
+
+  function retryDashboardStats() {
+    setDashboardStatsLoading(true);
+    setDashboardStatsError("");
+    setStatsRetry((value) => value + 1);
+  }
+
+  if (healthState !== "ready") {
+    return (
+      <main className="app-startup">
+        <section className="app-startup-card" role={healthState === "error" ? "alert" : "status"}>
+          <Brand href="/" />
+          {healthState === "checking" ? <><span className="loading-spinner" /><h1>Réveil du serveur en cours (~30s)…</h1><p>{healthSlowRequest ? "Le backend Render met un peu plus de temps à démarrer. Veuillez patienter." : "Connexion au backend LinkPulse…"}</p></> : <><h1>Connexion au backend impossible</h1><p>{healthError}</p><button className="primary-button" type="button" onClick={() => { setHealthState("checking"); setHealthSlowRequest(false); setHealthRetry((value) => value + 1); }}>Réessayer</button></>}
+        </section>
+      </main>
+    );
+  }
+
   return (
     <div className="app-shell">
       <Sidebar linksCount={links.length} isOpen={menuOpen} activeSection={activeSection} onNavigate={navigate} user={currentUser} />
       <main className="main-content" id="dashboard">
         <header className="topbar">
           <button className="mobile-menu" type="button" aria-label="Ouvrir la navigation" onClick={() => setMenuOpen((value) => !value)}><Icon name="menu" /></button>
-          <div className="breadcrumbs"><span>Espace de travail</span><span className="breadcrumb-divider">/</span><strong>Vue d’ensemble</strong></div>
-          <div className="topbar-actions">{currentUser ? <><span className="signed-in-email">{currentUser.email}</span><button className="auth-topbar-link" type="button" onClick={logout}>Se déconnecter</button></> : <><button className="auth-topbar-link" type="button" onClick={() => setAuthMode("login")}>Se connecter</button><button className="primary-button auth-topbar-button" type="button" onClick={() => setAuthMode("signup")}>Créer un compte</button></>}<button className="icon-button" type="button" aria-label="Notifications" onClick={() => notify("Aucune nouvelle notification.")}><Icon name="bell" /><span className="notification-dot" /></button><span className="topbar-separator" /><button className="help-button" type="button" onClick={() => notify("Le centre d’aide sera bientôt disponible.")}><span className="help-circle">?</span> Besoin d’aide ?</button></div>
+          <div className="breadcrumbs"><span>LinkPulse</span><span className="breadcrumb-divider">/</span><strong>Tableau de bord</strong></div>
+          <div className="topbar-actions">{currentUser ? <><span className="signed-in-email">{currentUser.email}</span><button className="auth-topbar-link" type="button" onClick={logout}>Se déconnecter</button></> : <><button className="auth-topbar-link" type="button" onClick={() => setAuthMode("login")}>Se connecter</button><button className="primary-button auth-topbar-button" type="button" onClick={() => setAuthMode("signup")}>Créer un compte</button></>}</div>
         </header>
 
         <div className="page-content">
-          <section className="welcome-row"><div><p className="eyebrow"><span className="live-dot" /> VOTRE ESPACE LINKPULSE</p><h1>Bonjour {currentUser ? currentUser.email.split("@")[0] : "Sophie"} <span className="wave" aria-hidden="true">✦</span></h1><p className="welcome-subtitle">Voici ce qui se passe avec vos liens aujourd’hui.</p></div><button className="date-filter" type="button" onClick={() => notify("Période sélectionnée : 30 derniers jours")}><Icon name="calendar" />30 derniers jours<Icon name="chevron" className="chevron" /></button></section>
+          <section className="welcome-row"><div><p className="eyebrow"><span className="live-dot" /> VOTRE ESPACE LINKPULSE</p><h1>{currentUser ? `Bonjour ${currentUser.email.split("@")[0]}` : "Bienvenue sur LinkPulse"} <span className="wave" aria-hidden="true">✦</span></h1><p className="welcome-subtitle">{currentUser ? "Voici les données réelles de vos liens." : "Connectez-vous pour consulter et gérer vos liens."}</p></div></section>
 
           <section className="stats-grid" aria-label="Statistiques principales">
-            <StatCard title="Clics au total" value={totalClicks.toLocaleString("fr-FR")} change="12,8 %" caption="vs. les 30 jours précédents" icon="arrow" tone="purple">
-              <div className="mini-chart chart-purple" aria-hidden="true"><svg viewBox="0 0 220 44" preserveAspectRatio="none"><path className="chart-area" d="M0 36 18 31 37 34 55 22 73 28 92 19 110 24 128 11 147 17 165 9 183 15 202 4 220 7V44H0Z" /><path className="chart-line" d="M0 36 18 31 37 34 55 22 73 28 92 19 110 24 128 11 147 17 165 9 183 15 202 4 220 7" /></svg></div>
-            </StatCard>
-            <StatCard title="Liens actifs" value={activeCount} caption="3 liens créés ce mois-ci" icon="link" tone="mint"><div className="stat-bottom-note"><span className="tiny-link-icon">↗</span> 2 liens expirent bientôt</div></StatCard>
-            <StatCard title="Taux de clic moyen" value={<>8,4<span className="value-unit">%</span></>} change="2,1 %" caption="sur l’ensemble de vos liens" icon="trend" tone="peach"><div className="stat-bottom-note"><span className="trend-bars"><i /><i /><i /><i /><i /><i /><i /><i /></span> En hausse cette semaine</div></StatCard>
+            <StatCard title="Clics au total" value={totalClicks.toLocaleString("fr-FR")} caption="Total cumulé renvoyé par l’API" icon="arrow" tone="purple" />
+            <StatCard title="Mes liens" value={links.length.toLocaleString("fr-FR")} caption={currentUser ? "Liens de votre compte" : "Connectez-vous pour charger vos liens"} icon="link" tone="mint" />
           </section>
 
-          <section className="content-grid" id="analytics">
-            <article className="panel activity-panel"><div className="panel-header"><div><h2>Activité des clics</h2><p>Suivez l’engagement de vos liens</p></div><button className="select-button" type="button" onClick={() => notify("Affichage de l’activité de cette semaine")}>Cette semaine <Icon name="chevron" className="chevron" /></button></div><div className="chart-legend"><span><i className="legend-dot" />Clics</span><strong>6 842 <small className="stat-change positive">⌃ 8,2 %</small></strong></div><ActivityChart /></article>
-            <VisitorsPanel />
+          <section className="content-grid" id="analytics" aria-label="Analytiques des liens">
+            {!currentUser ? <article className="panel analytics-auth-prompt"><h2>Vos statistiques vous attendent</h2><p>Connectez-vous pour afficher les clics, les navigateurs, les systèmes et les pays de vos visiteurs.</p><button className="primary-button" type="button" onClick={() => setAuthMode("login")}>Se connecter</button></article> : dashboardStatsLoading ? <div className="analytics-loading" role="status"><span className="loading-spinner" /><span>Chargement des statistiques réelles…</span></div> : dashboardStatsError ? <div className="links-load-error" role="alert"><strong>Impossible de charger les statistiques</strong><span>{dashboardStatsError}</span><button className="cancel-button" type="button" onClick={retryDashboardStats}>Réessayer</button></div> : <>
+              <article className="panel activity-panel"><div className="panel-header"><div><h2>Activité des clics</h2><p>30 derniers jours · données de l’API</p></div></div><div className="chart-legend"><span><i className="legend-dot" />Clics</span><strong>{dashboardStats.totalClicks.toLocaleString("fr-FR")} <small>au total</small></strong></div><ActivityChart items={dashboardStats.byDay} /></article>
+              <VisitorsPanel stats={dashboardStats} />
+            </>}
           </section>
 
           <section className="panel links-panel" id="links">
-            <div className="panel-header links-header"><div><h2>Liens récents</h2><p>Retrouvez et gérez vos derniers liens raccourcis</p></div><button className="primary-button" onClick={() => setModalOpen(true)} type="button"><Icon name="plus" />Créer un lien</button></div>
-            {!API_BASE_URL && <div className="demo-api-note">Mode démonstration : les liens affichés et créés ne sont pas enregistrés sur un serveur.</div>}
+            <div className="panel-header links-header"><div><h2>Mes liens</h2><p>Liens et statistiques chargés depuis votre compte</p></div><button className="primary-button" onClick={() => currentUser ? setModalOpen(true) : setAuthMode("login")} type="button"><Icon name="plus" />Créer un lien</button></div>
             <div className="table-toolbar">
               <div className="tabs" role="tablist" aria-label="Filtrer les liens">
                 {[["all", "Tous les liens"], ["active", "Actifs"], ["expired", "Expirés"]].map(([value, label]) => <button className={`tab${filter === value ? " active" : ""}`} key={value} onClick={() => changeLinkFilter(value)} type="button" role="tab" aria-selected={filter === value}>{label}{value === "all" && <span>{links.length}</span>}</button>)}
@@ -907,14 +945,14 @@ function App() {
               <label className="search-box"><Icon name="search" /><input type="search" value={query} onChange={(event) => changeSearchQuery(event.target.value)} placeholder="Rechercher un lien..." aria-label="Rechercher un lien" /><kbd>⌘ K</kbd></label>
             </div>
             <div className="table-wrap">
-              {linksLoading ? <LinkTableSkeleton slowRequest={linksSlowRequest} /> : linksError ? <div className="links-load-error" role="alert"><strong>Impossible de charger les liens</strong><span>{linksError}</span><button className="cancel-button" type="button" onClick={retryLinkLoad}>Réessayer</button></div> : <>
-                <table><thead><tr><th>LIEN</th><th>CLICS</th><th>CRÉÉ LE</th><th>STATUT</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{visibleLinks.map((link) => <LinkRow key={link.slug} link={link} onCopy={copyLink} onDetails={setAnalyticsLink} onQrCode={setQrLink} />)}</tbody></table>
-                {filteredLinks.length === 0 && <div className="empty-state"><span className="empty-icon"><Icon name="search" /></span><strong>Aucun lien trouvé</strong><span>Essayez un autre mot-clé ou filtrez différemment.</span></div>}
+              {linksLoading ? <LinkTableSkeleton slowRequest={linksSlowRequest} /> : linksError ? <div className="links-load-error" role="alert"><strong>Impossible de charger les liens</strong><span>{linksError}</span><button className="cancel-button" type="button" onClick={retryLinkLoad}>Réessayer</button></div> : !currentUser ? <div className="empty-state"><span className="empty-icon"><Icon name="link" /></span><strong>Connectez-vous pour voir vos liens</strong><span>Les liens sont privés et associés à votre compte.</span><button className="primary-button" type="button" onClick={() => setAuthMode("login")}>Se connecter</button></div> : <>
+                <table><thead><tr><th>LIEN</th><th>CLICS</th><th>CRÉÉ LE</th><th>STATUT</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{visibleLinks.map((link) => <LinkRow key={link.slug} link={link} onCopy={copyLink} onDetails={setAnalyticsLink} onQrCode={setQrLink} onDelete={deleteLink} />)}</tbody></table>
+                {filteredLinks.length === 0 && <div className="empty-state"><span className="empty-icon"><Icon name="search" /></span><strong>{links.length ? "Aucun lien trouvé" : "Aucun lien pour le moment"}</strong><span>{links.length ? "Essayez un autre mot-clé ou filtre." : "Créez un lien pour commencer."}</span></div>}
               </>}
             </div>
-            <div className="table-footer"><span>{linksLoading ? "Chargement des liens…" : linksError ? "Les liens ne sont pas disponibles" : filteredLinks.length ? `Affichage de ${visibleLinks.length} lien${visibleLinks.length > 1 ? "s" : ""} sur ${filteredLinks.length}` : "Aucun résultat"}</span>{!linksLoading && !linksError && filteredLinks.length > 5 && <button className="view-all-button" type="button" onClick={() => setShowAll((value) => !value)}>{showAll ? "Réduire la liste ↑" : "Voir tous les liens →"}</button>}</div>
+            <div className="table-footer"><span>{linksLoading ? "Chargement des liens…" : linksError ? "Les liens ne sont pas disponibles" : !currentUser ? "Connectez-vous pour afficher vos liens" : filteredLinks.length ? `Affichage de ${visibleLinks.length} lien${visibleLinks.length > 1 ? "s" : ""} sur ${filteredLinks.length}` : "Aucun résultat"}</span>{!linksLoading && !linksError && currentUser && filteredLinks.length > 5 && <button className="view-all-button" type="button" onClick={() => setShowAll((value) => !value)}>{showAll ? "Réduire la liste ↑" : "Voir tous les liens →"}</button>}</div>
           </section>
-          <footer className="page-footer"><span>© 2026 LinkPulse</span><span>Fait avec soin pour vos liens <span className="footer-heart" aria-hidden="true">♥</span></span><a href="#help">Confidentialité</a></footer>
+          <footer className="page-footer"><span>© LinkPulse</span><span>Vos liens, vos statistiques.</span></footer>
         </div>
       </main>
       {modalOpen && <CreateLinkModal onClose={() => setModalOpen(false)} onCreate={createLink} isSubmitting={createLoading} slowRequest={createSlowRequest} />}
