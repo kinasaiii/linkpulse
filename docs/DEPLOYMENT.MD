@@ -10,7 +10,7 @@ Ce guide explique la procédure complète pour déployer **LinkPulse** en ligne 
 ## 1. Base de Données PostgreSQL (Neon)
 
 1. Créer un compte gratuit sur **Neon** 
-2. Créer un nouveau projet nommé `linkpulse-db`.
+2. Créer un nouveau projet nommé `linkpulse`.
 3. Copier l'URL de connexion PostgreSQL (*Connection String*) au format :
    ```text
    postgresql+psycopg2://user:password@ep-xyz.region.aws.neon.tech/neondb?sslmode=require
