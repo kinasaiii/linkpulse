@@ -9,6 +9,7 @@ from app.links import router as links_router
 # On importe la route de redirection (fichier redirect.py).
 from app.redirect import router as redirect_router
 from app.stats import router as stats_router
+
 # Création de l'application.
 app = FastAPI(title="LinkPulse API")
 app.include_router(links_router)
@@ -20,6 +21,7 @@ app.include_router(auth_router)
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 app.include_router(stats_router)
 

@@ -3,8 +3,9 @@
 
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
+
+from alembic import context
 
 # On importe les réglages, la classe Base et les modèles (les tables).
 from app import models  # noqa: F401  (nécessaire pour que les tables soient connues)
