@@ -1,4 +1,4 @@
-# Ce fichier gère les liens courts : création et liste.
+# Ce fichier gère les liens courts : création, liste et suppression.
 import ipaddress
 import secrets
 import string
@@ -129,3 +129,17 @@ def mes_liens(
         select(Link).where(Link.owner_id == user.id).order_by(Link.id.desc())
     )
     return [presenter(lien) for lien in liens]
+
+
+# DELETE /links/{code} : supprimer un de MES liens (et ses clics).
+@router.delete("/{code}", status_code=204)
+def supprimer_lien(
+    code: str,
+    user: User = Depends(utilisateur_connecte),
+    db: Session = Depends(get_db),
+):
+    lien = db.scalar(select(Link).where(Link.code == code, Link.owner_id == user.id))
+    if lien is None:
+        raise HTTPException(404, "Lien introuvable")
+    db.delete(lien)
+    db.commit()
