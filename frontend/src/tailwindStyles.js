@@ -211,11 +211,10 @@ for (const token of ["input-with-icon", "slug-input"]) {
 
 const percentWidths = Array.from({ length: 101 }, (_, value) => 'w-[' + value + '%]');
 
-const utilityPattern = /^(?:min-|max-|ml-|mr-|mx-|my-|pl-|pr-|px-|py-|pt-|pb-|w-|h-|grid$|flex$|block$|hidden$|overflow|bg-|text-|font-|gap-|rounded|border|shadow|items-|justify-|place-|leading-|tracking-|relative$|absolute$|fixed$|static$|inset-|top-|right-|bottom-|left-|z-|opacity-|pointer-|transition|duration-|ease-|translate-|rotate-|scale-|cursor-|whitespace-|sr-only$|animate-|focus|hover:)/;
-
 export function tw(value = '') {
  const tokens=String(value).trim().split(/\s+/).filter(Boolean), output=[];
- for(const token of tokens){if(classStyles[token])output.push(classStyles[token]);else if(utilityPattern.test(token)||token.startsWith('['))output.push(token);}
+ // Preserve markers so parent utilities can still target descendants.
+ for(const token of tokens){if(classStyles[token])output.push(classStyles[token],token);else output.push(token);}
  for(const [key,classes] of Object.entries(comboStyles))if(key.split('.').every(token=>tokens.includes(token)))output.push(classes);
  return output.join(' ');
 }
