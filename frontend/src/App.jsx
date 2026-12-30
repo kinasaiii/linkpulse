@@ -222,9 +222,9 @@ function VisitorsPanel({ stats }) {
     <article className={tw("panel sources-panel")}>
       <div className={tw("panel-header")}><div><h2 className={twTag("h2")}>Sources des clics</h2><p className={twTag("p")}>Répartition issue des statistiques API</p></div></div>
       <div className={tw("source-breakdowns")}>
-        <AnalyticsBreakdown title="Navigateurs" items={stats.byBrowser} />
-        <AnalyticsBreakdown title="Systèmes" items={stats.byOs} />
-        <AnalyticsBreakdown title="Pays" items={stats.byCountry} />
+        <AnalyticsBreakdown title="Navigateurs" items={stats.byBrowser} className={tw("source-breakdown-compact")} />
+        <AnalyticsBreakdown title="Systèmes" items={stats.byOs} className={tw("source-breakdown-compact")} />
+        <AnalyticsBreakdown title="Pays" items={stats.byCountry} className={tw("source-breakdown-country")} />
       </div>
     </article>
   );
@@ -327,11 +327,11 @@ function AnalyticsTrendChart({ items }) {
   );
 }
 
-function AnalyticsBreakdown({ title, items }) {
+function AnalyticsBreakdown({ title, items, className = "" }) {
   const total = items.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <section className={tw("analytics-breakdown")}>
+    <section className={tw("analytics-breakdown") + (className ? ` ${className}` : "")}>
       <h3 className={twTag("h3")}>{title}</h3>
       {items.length ? <div className={tw("analytics-breakdown-list")}>
         {items.map((item) => {
