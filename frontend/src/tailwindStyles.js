@@ -149,7 +149,7 @@ const classStyles = {
   "link-trend-days": "absolute flex justify-between text-[#a3a5b3] text-[length:9px] bottom-0 inset-x-0",
   "analytics-breakdowns": "grid grid-cols-3 gap-3 mt-3 [@media_(max-width:_680px)]:grid-cols-[1fr]",
   "analytics-breakdown-list": "grid gap-[11px] [@media_(max-width:_680px)]:grid-cols-[1fr_1fr] [@media_(max-width:_680px)]:gap-x-3.5",
-  "analytics-breakdown-row": "grid grid-cols-[minmax(0,1fr)_38px] gap-[5px_8px] items-center",
+  "analytics-breakdown-row": "grid grid-cols-[minmax(0,1fr)_50px] gap-[5px_8px] items-center",
   "analytics-breakdown-label": "flex items-center justify-start gap-2 min-w-0 text-[#77798c] text-[length:9px] [&_span:first-child]:overflow-hidden [&_span:first-child]:text-ellipsis [&_span:first-child]:whitespace-nowrap [&_strong]:text-[#55576d] [&_strong]:text-[length:9px] [&_strong]:shrink-0 [&_.analytics-breakdown-percent]:shrink-0",
   "analytics-breakdown-track": "h-[5px] overflow-hidden [background:#f0eff8] rounded-[5px] [&_span]:block [&_span]:h-full [&_span]:[background:#8174ec] [&_span]:rounded-[inherit]",
   "analytics-breakdown-percent": "text-[#9294a6] text-[length:9px] whitespace-nowrap",
