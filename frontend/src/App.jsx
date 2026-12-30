@@ -338,9 +338,8 @@ function AnalyticsBreakdown({ title, items }) {
           const percentage = total ? Math.round((item.count / total) * 100) : 0;
           return (
             <div className={tw("analytics-breakdown-row")} key={item.name}>
-              <div className={tw("analytics-breakdown-label")}><span>{item.name}</span><strong>{item.count.toLocaleString("fr-FR")}</strong></div>
+              <div className={tw("analytics-breakdown-label")}><span>{item.name}</span><strong>{item.count.toLocaleString("fr-FR")}</strong><span className={tw("analytics-breakdown-percent")}>{percentage} %</span></div>
               <div className={tw("analytics-breakdown-track")} role="img" aria-label={`${item.name} : ${percentage} %`}><span className={percentWidth(percentage)} /></div>
-              <span className={tw("analytics-breakdown-percent")}>{percentage} %</span>
             </div>
           );
         })}
