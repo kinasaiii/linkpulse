@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
+import { percentWidth, tw, twTag } from "./tailwindStyles.js";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "") ?? "";
 const SLOW_REQUEST_DELAY = 3000;
@@ -137,7 +138,7 @@ function Icon({ name, className = "" }) {
   };
 
   return (
-    <svg className={className} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <svg className={tw(className)} viewBox="0 0 20 20" fill="none" aria-hidden="true">
       {paths[name]}
     </svg>
   );
@@ -145,9 +146,9 @@ function Icon({ name, className = "" }) {
 
 function Brand({ href = "#dashboard" }) {
   return (
-    <a className="brand" href={href} aria-label="LinkPulse, accueil">
-      <span className="brand-mark"><Icon name="link" /></span>
-      <span className="brand-name">link<span>pulse</span></span>
+    <a className={tw("brand")} href={href} aria-label="LinkPulse, accueil">
+      <span className={tw("brand-mark")}><Icon name="link" /></span>
+      <span className={tw("brand-name")}>link<span>pulse</span></span>
     </a>
   );
 }
@@ -157,19 +158,19 @@ function Sidebar({ linksCount, isOpen, activeSection, onNavigate, user }) {
 
   return (
     <>
-      {isOpen && <button className="sidebar-backdrop" aria-label="Fermer la navigation" onClick={onNavigate} />}
-      <aside className={`sidebar${isOpen ? " open" : ""}`}>
+      {isOpen && <button className={tw("sidebar-backdrop")} aria-label="Fermer la navigation" onClick={onNavigate} />}
+      <aside className={tw(`sidebar${isOpen ? " open" : ""}`)}>
         <Brand />
-        <p className="nav-label">ESPACE DE TRAVAIL</p>
-        <nav className="primary-nav" aria-label="Navigation principale">
-          <a className={`nav-item${activeSection === "dashboard" ? " active" : ""}`} href="#dashboard" onClick={() => onNavigate("dashboard")}><Icon name="grid" /><span>Vue d’ensemble</span></a>
-          <a className={`nav-item${activeSection === "links" ? " active" : ""}`} href="#links" onClick={() => onNavigate("links")}><Icon name="link" /><span>Mes liens</span><span className="nav-count">{linksCount}</span></a>
-          <a className={`nav-item${activeSection === "analytics" ? " active" : ""}`} href="#analytics" onClick={() => onNavigate("analytics")}><Icon name="chart" /><span>Analytiques</span></a>
+        <p className={twTag("p") + " " + tw("nav-label")}>ESPACE DE TRAVAIL</p>
+        <nav className={tw("primary-nav")} aria-label="Navigation principale">
+          <a className={tw(`nav-item${activeSection === "dashboard" ? " active" : ""}`)} href="#dashboard" onClick={() => onNavigate("dashboard")}><Icon name="grid" /><span>Vue d’ensemble</span></a>
+          <a className={tw(`nav-item${activeSection === "links" ? " active" : ""}`)} href="#links" onClick={() => onNavigate("links")}><Icon name="link" /><span>Mes liens</span><span className={tw("nav-count")}>{linksCount}</span></a>
+          <a className={tw(`nav-item${activeSection === "analytics" ? " active" : ""}`)} href="#analytics" onClick={() => onNavigate("analytics")}><Icon name="chart" /><span>Analytiques</span></a>
         </nav>
-        <div className="sidebar-bottom">
-          <div className="profile-button">
-            <span className="profile-avatar">{user ? profileName.slice(0, 2).toUpperCase() : "?"}</span>
-            <span className="profile-copy"><strong>{profileName}</strong><small>{user ? "Compte connecté" : "Non connecté"}</small></span>
+        <div className={tw("sidebar-bottom")}>
+          <div className={tw("profile-button")}>
+            <span className={tw("profile-avatar")}>{user ? profileName.slice(0, 2).toUpperCase() : "?"}</span>
+            <span className={tw("profile-copy")}><strong>{profileName}</strong><small>{user ? "Compte connecté" : "Non connecté"}</small></span>
           </div>
         </div>
       </aside>
@@ -179,10 +180,10 @@ function Sidebar({ linksCount, isOpen, activeSection, onNavigate, user }) {
 
 function StatCard({ title, value, change, caption, icon, tone, children }) {
   return (
-    <article className="stat-card">
-      <div className="stat-top"><span className="stat-label">{title}</span><span className={`stat-icon ${tone}`}><Icon name={icon} /></span></div>
-      <div className="stat-value-row"><strong className="stat-value">{value}</strong>{change && <span className="stat-change positive">⌃ {change}</span>}</div>
-      <p className="stat-caption">{caption}</p>
+    <article className={tw("stat-card")}>
+      <div className={tw("stat-top")}><span className={tw("stat-label")}>{title}</span><span className={tw(`stat-icon ${tone}`)}><Icon name={icon} /></span></div>
+      <div className={tw("stat-value-row")}><strong className={tw("stat-value")}>{value}</strong>{change && <span className={tw("stat-change positive")}>⌃ {change}</span>}</div>
+      <p className={twTag("p") + " " + tw("stat-caption")}>{caption}</p>
       {children}
     </article>
   );
@@ -201,26 +202,26 @@ function ActivityChart({ items }) {
   const labelStep = Math.max(1, Math.ceil(items.length / 7));
 
   return (
-    <div className="activity-chart">
-      {items.length ? <div className="plot">
-        <div className="grid-lines"><i /><i /><i /><i /><i /></div>
+    <div className={tw("activity-chart")}>
+      {items.length ? <div className={tw("plot")}>
+        <div className={tw("grid-lines")}><i /><i /><i /><i /><i /></div>
         <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Évolution réelle des clics sur les 30 derniers jours">
           <defs><linearGradient id="area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#7367f0" stopOpacity=".18" /><stop offset="100%" stopColor="#7367f0" stopOpacity="0" /></linearGradient></defs>
-          <path className="activity-area" d={areaPath} />
-          <path className="activity-line" d={linePath} />
-          {points.filter((_, index) => index % labelStep === 0 || index === points.length - 1).map((point) => <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="4" className="chart-point" />)}
+          <path className={tw("activity-area")} d={areaPath} />
+          <path className={tw("activity-line")} d={linePath} />
+          {points.filter((_, index) => index % labelStep === 0 || index === points.length - 1).map((point) => <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="4" className={tw("chart-point")} />)}
         </svg>
-        <div className="x-axis">{items.filter((_, index) => index % labelStep === 0 || index === items.length - 1).map((item) => <span key={item.date}>{new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</span>)}</div>
-      </div> : <p className="analytics-no-data">Aucune donnée de clic pour cette période.</p>}
+        <div className={tw("x-axis")}>{items.filter((_, index) => index % labelStep === 0 || index === items.length - 1).map((item) => <span key={item.date}>{new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</span>)}</div>
+      </div> : <p className={twTag("p") + " " + tw("analytics-no-data")}>Aucune donnée de clic pour cette période.</p>}
     </div>
   );
 }
 
 function VisitorsPanel({ stats }) {
   return (
-    <article className="panel sources-panel">
-      <div className="panel-header"><div><h2>Sources des clics</h2><p>Répartition issue des statistiques API</p></div></div>
-      <div className="source-breakdowns">
+    <article className={tw("panel sources-panel")}>
+      <div className={tw("panel-header")}><div><h2 className={twTag("h2")}>Sources des clics</h2><p className={twTag("p")}>Répartition issue des statistiques API</p></div></div>
+      <div className={tw("source-breakdowns")}>
         <AnalyticsBreakdown title="Navigateurs" items={stats.byBrowser} />
         <AnalyticsBreakdown title="Systèmes" items={stats.byOs} />
         <AnalyticsBreakdown title="Pays" items={stats.byCountry} />
@@ -232,11 +233,11 @@ function VisitorsPanel({ stats }) {
 function LinkRow({ link, onCopy, onDetails, onQrCode, onDelete }) {
   return (
     <tr>
-      <td><div className="link-cell"><span className="link-favicon"><Icon name="link" /></span><span className="link-info"><span className="short-link">{link.shortUrl}</span><span className="destination-link">{link.destination}</span></span></div></td>
-      <td><span className="clicks-cell">{link.clicks.toLocaleString("fr-FR")}{link.trend && <svg className="click-mini" viewBox="0 0 25 16" aria-hidden="true"><path d={link.trend} /></svg>}</span></td>
-      <td>{link.created}</td>
-      <td><span className={`status status-${link.kind}`}>{link.status}</span></td>
-      <td><span className="row-actions"><button className="row-action" type="button" onClick={() => onCopy(link)} aria-label={`Copier ${link.shortUrl}`}><Icon name="copy" /></button><button className="row-action qr-row-action" type="button" onClick={() => onQrCode(link)}><Icon name="qr" /><span>QR code</span></button><button className="row-action" type="button" onClick={() => onDetails(link)} aria-label={`Voir les détails de ${link.shortUrl}`}><Icon name="chart" /></button><button className="row-action delete-row-action" type="button" onClick={() => onDelete(link)} aria-label={`Supprimer ${link.shortUrl}`}><Icon name="delete" /></button></span></td>
+      <td className={twTag("td")}><div className={tw("link-cell")}><span className={tw("link-favicon")}><Icon name="link" /></span><span className={tw("link-info")}><span className={tw("short-link")}>{link.shortUrl}</span><span className={tw("destination-link")}>{link.destination}</span></span></div></td>
+      <td className={twTag("td")}><span className={tw("clicks-cell")}>{link.clicks.toLocaleString("fr-FR")}{link.trend && <svg className={tw("click-mini")} viewBox="0 0 25 16" aria-hidden="true"><path d={link.trend} /></svg>}</span></td>
+      <td className={twTag("td")}>{link.created}</td>
+      <td className={twTag("td")}><span className={tw(`status status-${link.kind}`)}>{link.status}</span></td>
+      <td className={twTag("td")}><span className={tw("row-actions")}><button className={tw("row-action")} type="button" onClick={() => onCopy(link)} aria-label={`Copier ${link.shortUrl}`}><Icon name="copy" /></button><button className={tw("row-action qr-row-action")} type="button" onClick={() => onQrCode(link)}><Icon name="qr" /><span>QR code</span></button><button className={tw("row-action")} type="button" onClick={() => onDetails(link)} aria-label={`Voir les détails de ${link.shortUrl}`}><Icon name="chart" /></button><button className={tw("row-action delete-row-action")} type="button" onClick={() => onDelete(link)} aria-label={`Supprimer ${link.shortUrl}`}><Icon name="delete" /></button></span></td>
     </tr>
   );
 }
@@ -266,22 +267,22 @@ function QRCodeModal({ link, onClose }) {
   }, [shortUrl]);
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
-        <div className="modal-heading">
+    <div className={tw("modal-backdrop")} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className={tw("qr-modal")} role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+        <div className={tw("modal-heading")}>
           <div>
-            <span className="modal-icon"><Icon name="qr" /></span>
-            <div><h2 id="qr-modal-title">QR code du lien</h2><p>{link.shortUrl}</p></div>
+            <span className={tw("modal-icon")}><Icon name="qr" /></span>
+            <div><h2 className={twTag("h2")} id="qr-modal-title">QR code du lien</h2><p className={twTag("p")}>{link.shortUrl}</p></div>
           </div>
-          <button className="modal-close" onClick={onClose} type="button" aria-label="Fermer">×</button>
+          <button className={tw("modal-close")} onClick={onClose} type="button" aria-label="Fermer">×</button>
         </div>
-        <div className="qr-image-frame">
-          {image ? <img src={image} alt={`QR code vers ${shortUrl}`} /> : error ? <p className="form-error" role="alert">{error}</p> : <div className="qr-loading" role="status"><span className="loading-spinner" />Génération du QR code…</div>}
+        <div className={tw("qr-image-frame")}>
+          {image ? <img src={image} alt={`QR code vers ${shortUrl}`} /> : error ? <p className={twTag("p") + " " + tw("form-error")} role="alert">{error}</p> : <div className={tw("qr-loading")} role="status"><span className={tw("loading-spinner")} />Génération du QR code…</div>}
         </div>
-        <p className="qr-destination">{shortUrl}</p>
-        <div className="modal-actions">
-          <button className="cancel-button" onClick={onClose} type="button">Fermer</button>
-          <a className={`primary-button qr-download${image ? "" : " disabled"}`} href={image || undefined} download={`linkpulse-${link.slug}-qr.png`} aria-disabled={!image} onClick={(event) => { if (!image) event.preventDefault(); }}>
+        <p className={twTag("p") + " " + tw("qr-destination")}>{shortUrl}</p>
+        <div className={tw("modal-actions")}>
+          <button className={tw("cancel-button")} onClick={onClose} type="button">Fermer</button>
+          <a className={tw(`primary-button qr-download${image ? "" : " disabled"}`)} href={image || undefined} download={`linkpulse-${link.slug}-qr.png`} aria-disabled={!image} onClick={(event) => { if (!image) event.preventDefault(); }}>
             Télécharger le QR code
           </a>
         </div>
@@ -292,9 +293,9 @@ function QRCodeModal({ link, onClose }) {
 
 function LinkTableSkeleton({ slowRequest }) {
   return (
-    <div className="link-table-skeleton" role="status" aria-label="Chargement des liens">
-      {["first", "second", "third", "fourth", "fifth"].map((row) => <div className="skeleton-row" key={row}><span /><span /><span /><span /></div>)}
-      <div className="loading-message"><span className="loading-spinner" /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Chargement de vos liens…"}</span></div>
+    <div className={tw("link-table-skeleton")} role="status" aria-label="Chargement des liens">
+      {["first", "second", "third", "fourth", "fifth"].map((row) => <div className={tw("skeleton-row")} key={row}><span /><span /><span /><span /></div>)}
+      <div className={tw("loading-message")}><span className={tw("loading-spinner")} /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Chargement de vos liens…"}</span></div>
     </div>
   );
 }
@@ -313,15 +314,15 @@ function AnalyticsTrendChart({ items }) {
   const visibleDates = items.filter((item, index) => index % labelStep === 0 || index === items.length - 1);
 
   return (
-    <div className="link-trend-chart">
+    <div className={tw("link-trend-chart")}>
       {items.length ? <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`Courbe des clics sur ${items.length} jours`}>
         <defs><linearGradient id="link-trend-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#7367f0" stopOpacity=".18" /><stop offset="100%" stopColor="#7367f0" stopOpacity="0" /></linearGradient></defs>
-        {[0, 1, 2, 3].map((line) => <line key={line} x1="0" x2={width} y1={(height / 3) * line} y2={(height / 3) * line} className="link-trend-grid" />)}
-        <path d={areaPath} className="link-trend-area" />
-        <path d={linePath} className="link-trend-line" />
-        {points.filter((_, index) => index % labelStep === 0 || index === points.length - 1).map((point) => <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="3" className="link-trend-point" />)}
-      </svg> : <p className="analytics-no-data">Aucun clic sur cette période.</p>}
-      <div className="link-trend-days">{visibleDates.map((item) => <span key={item.date}>{new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</span>)}</div>
+        {[0, 1, 2, 3].map((line) => <line key={line} x1="0" x2={width} y1={(height / 3) * line} y2={(height / 3) * line} className={tw("link-trend-grid")} />)}
+        <path d={areaPath} className={tw("link-trend-area")} />
+        <path d={linePath} className={tw("link-trend-line")} />
+        {points.filter((_, index) => index % labelStep === 0 || index === points.length - 1).map((point) => <circle key={`${point.x}-${point.y}`} cx={point.x} cy={point.y} r="3" className={tw("link-trend-point")} />)}
+      </svg> : <p className={twTag("p") + " " + tw("analytics-no-data")}>Aucun clic sur cette période.</p>}
+      <div className={tw("link-trend-days")}>{visibleDates.map((item) => <span key={item.date}>{new Date(`${item.date.slice(0, 10)}T00:00:00`).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</span>)}</div>
     </div>
   );
 }
@@ -330,20 +331,20 @@ function AnalyticsBreakdown({ title, items }) {
   const total = items.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <section className="analytics-breakdown">
-      <h3>{title}</h3>
-      {items.length ? <div className="analytics-breakdown-list">
+    <section className={tw("analytics-breakdown")}>
+      <h3 className={twTag("h3")}>{title}</h3>
+      {items.length ? <div className={tw("analytics-breakdown-list")}>
         {items.map((item) => {
           const percentage = total ? Math.round((item.count / total) * 100) : 0;
           return (
-            <div className="analytics-breakdown-row" key={item.name}>
-              <div className="analytics-breakdown-label"><span>{item.name}</span><strong>{item.count.toLocaleString("fr-FR")}</strong></div>
-              <div className="analytics-breakdown-track" role="img" aria-label={`${item.name} : ${percentage} %`}><span style={{ width: `${percentage}%` }} /></div>
-              <span className="analytics-breakdown-percent">{percentage} %</span>
+            <div className={tw("analytics-breakdown-row")} key={item.name}>
+              <div className={tw("analytics-breakdown-label")}><span>{item.name}</span><strong>{item.count.toLocaleString("fr-FR")}</strong></div>
+              <div className={tw("analytics-breakdown-track")} role="img" aria-label={`${item.name} : ${percentage} %`}><span className={percentWidth(percentage)} /></div>
+              <span className={tw("analytics-breakdown-percent")}>{percentage} %</span>
             </div>
           );
         })}
-      </div> : <p className="analytics-no-data">Aucune donnée disponible.</p>}
+      </div> : <p className={twTag("p") + " " + tw("analytics-no-data")}>Aucune donnée disponible.</p>}
     </section>
   );
 }
@@ -387,31 +388,31 @@ function LinkAnalyticsModal({ link, onClose, accessToken }) {
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="analytics-modal" role="dialog" aria-modal="true" aria-labelledby="analytics-modal-title">
-        <div className="modal-heading">
+    <div className={tw("modal-backdrop")} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className={tw("analytics-modal")} role="dialog" aria-modal="true" aria-labelledby="analytics-modal-title">
+        <div className={tw("modal-heading")}>
           <div>
-            <span className="modal-icon"><Icon name="chart" /></span>
-            <div><h2 id="analytics-modal-title">Statistiques du lien</h2><p>{link.shortUrl}</p></div>
+            <span className={tw("modal-icon")}><Icon name="chart" /></span>
+            <div><h2 className={twTag("h2")} id="analytics-modal-title">Statistiques du lien</h2><p className={twTag("p")}>{link.shortUrl}</p></div>
           </div>
-          <button className="modal-close" onClick={onClose} type="button" aria-label="Fermer">×</button>
+          <button className={tw("modal-close")} onClick={onClose} type="button" aria-label="Fermer">×</button>
         </div>
-        {loading ? <div className="analytics-loading" role="status"><span className="loading-spinner" /><span>{slowRequest ? "Le serveur met plus de temps à répondre ; veuillez patienter." : "Chargement des statistiques…"}</span></div> : error ? <div className="links-load-error" role="alert"><strong>Impossible de charger les statistiques</strong><span>{error}</span><button className="cancel-button" type="button" onClick={retryStats}>Réessayer</button></div> : stats && <>
-          <div className="analytics-summary">
+        {loading ? <div className={tw("analytics-loading")} role="status"><span className={tw("loading-spinner")} /><span>{slowRequest ? "Le serveur met plus de temps à répondre ; veuillez patienter." : "Chargement des statistiques…"}</span></div> : error ? <div className={tw("links-load-error")} role="alert"><strong>Impossible de charger les statistiques</strong><span>{error}</span><button className={tw("cancel-button")} type="button" onClick={retryStats}>Réessayer</button></div> : stats && <>
+          <div className={tw("analytics-summary")}>
             <div><span>Clics au total</span><strong>{stats.totalClicks.toLocaleString("fr-FR")}</strong></div>
-            <div><span>Statut</span><strong className={`status status-${link.kind}`}>{link.status}</strong></div>
+            <div><span>Statut</span><strong className={tw(`status status-${link.kind}`)}>{link.status}</strong></div>
           </div>
-          <section className="analytics-trend-panel">
-            <div className="analytics-section-heading"><div><h3>Évolution des clics</h3><p>Activité sur les 30 derniers jours</p></div><strong>{stats.totalClicks.toLocaleString("fr-FR")} <small>clics</small></strong></div>
+          <section className={tw("analytics-trend-panel")}>
+            <div className={tw("analytics-section-heading")}><div><h3 className={twTag("h3")}>Évolution des clics</h3><p className={twTag("p")}>Activité sur les 30 derniers jours</p></div><strong>{stats.totalClicks.toLocaleString("fr-FR")} <small>clics</small></strong></div>
             <AnalyticsTrendChart items={stats.byDay} />
           </section>
-          <div className="analytics-breakdowns">
+          <div className={tw("analytics-breakdowns")}>
             <AnalyticsBreakdown title="Pays" items={stats.byCountry} />
             <AnalyticsBreakdown title="Navigateurs" items={stats.byBrowser} />
             <AnalyticsBreakdown title="Systèmes d’exploitation" items={stats.byOs} />
           </div>
         </>}
-        <div className="analytics-modal-footer"><button className="cancel-button" onClick={onClose} type="button">Fermer</button></div>
+        <div className={tw("analytics-modal-footer")}><button className={tw("cancel-button")} onClick={onClose} type="button">Fermer</button></div>
       </section>
     </div>
   );
@@ -421,15 +422,15 @@ function LinkErrorPage({ status, onBack }) {
   const expired = status === 410;
 
   return (
-    <main className="link-error-page">
-      <section className="link-error-card" aria-labelledby="link-error-title">
+    <main className={tw("link-error-page")}>
+      <section className={tw("link-error-card")} aria-labelledby="link-error-title">
         <Brand href="/" />
-        <span className="link-error-code">{status}</span>
-        <div className="link-error-icon" aria-hidden="true">{expired ? "⌛" : "🔎"}</div>
-        <h1 id="link-error-title">{expired ? "Ce lien a expiré" : "Lien introuvable"}</h1>
-        <p>{expired ? "Le lien que vous essayez d’ouvrir n’est plus disponible. Il a peut-être atteint sa date d’expiration ou sa limite de clics." : "Nous n’avons pas trouvé ce lien. Vérifiez l’adresse ou demandez un nouveau lien à la personne qui vous l’a envoyé."}</p>
-        <button className="primary-button" type="button" onClick={onBack}>Retour à l’accueil</button>
-        <span className="link-error-reference">Erreur HTTP {status} · LinkPulse</span>
+        <span className={tw("link-error-code")}>{status}</span>
+        <div className={tw("link-error-icon")} aria-hidden="true">{expired ? "⌛" : "🔎"}</div>
+        <h1 className={twTag("h1")} id="link-error-title">{expired ? "Ce lien a expiré" : "Lien introuvable"}</h1>
+        <p className={twTag("p")}>{expired ? "Le lien que vous essayez d’ouvrir n’est plus disponible. Il a peut-être atteint sa date d’expiration ou sa limite de clics." : "Nous n’avons pas trouvé ce lien. Vérifiez l’adresse ou demandez un nouveau lien à la personne qui vous l’a envoyé."}</p>
+        <button className={tw("primary-button")} type="button" onClick={onBack}>Retour à l’accueil</button>
+        <span className={tw("link-error-reference")}>Erreur HTTP {status} · LinkPulse</span>
       </section>
     </main>
   );
@@ -467,19 +468,19 @@ function CreateLinkModal({ onClose, onCreate, isSubmitting, slowRequest }) {
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (!isSubmitting && event.target === event.currentTarget) onClose(); }}>
-      <section className="create-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div className="modal-heading"><div><span className="modal-icon"><Icon name="link" /></span><div><h2 id="modal-title">Raccourcir un lien</h2><p>Créez un lien facile à partager et à suivre.</p></div></div><button className="modal-close" onClick={onClose} type="button" aria-label="Fermer" disabled={isSubmitting}>×</button></div>
+    <div className={tw("modal-backdrop")} onMouseDown={(event) => { if (!isSubmitting && event.target === event.currentTarget) onClose(); }}>
+      <section className={tw("create-modal")} role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div className={tw("modal-heading")}><div><span className={tw("modal-icon")}><Icon name="link" /></span><div><h2 className={twTag("h2")} id="modal-title">Raccourcir un lien</h2><p className={twTag("p")}>Créez un lien facile à partager et à suivre.</p></div></div><button className={tw("modal-close")} onClick={onClose} type="button" aria-label="Fermer" disabled={isSubmitting}>×</button></div>
         <form onSubmit={submit}>
-          <label className="field-label" htmlFor="destination-url">URL de destination <span>*</span></label>
-          <div className="input-with-icon"><Icon name="link" /><input id="destination-url" type="url" value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="https://exemple.com/ma-page" required autoFocus /></div>
-          <label className="field-label" htmlFor="custom-slug">Personnaliser votre lien <span className="optional">(facultatif)</span></label>
-          <div className="slug-input"><input id="custom-slug" value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="Alias personnalisé" maxLength={32} /></div>
-          <button className="expiration-toggle" type="button" aria-expanded={showLimits} onClick={() => setShowLimits((value) => !value)}><Icon name="calendar" />Définir une expiration <span className="optional">(facultatif)</span><Icon name="chevron" className={`chevron${showLimits ? " expanded" : ""}`} /></button>
-          {showLimits && <div className="expiration-fields"><label><span>Date d’expiration</span><input type="date" value={expiry} onChange={(event) => setExpiry(event.target.value)} /></label><label><span>Limite de clics</span><input type="number" min="1" value={clickLimit} onChange={(event) => setClickLimit(event.target.value)} placeholder="Ex. 100" /></label></div>}
-          {isSubmitting && <div className="loading-message create-loading" role="status"><span className="loading-spinner" /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Création de votre lien…"}</span></div>}
-          {error && <div className="form-error" role="alert">{error}</div>}
-          <div className="modal-actions"><button className="cancel-button" onClick={onClose} type="button" disabled={isSubmitting}>Annuler</button><button className="primary-button" type="submit" disabled={isSubmitting}>{isSubmitting ? <><span className="loading-spinner" />Création…</> : <><Icon name="plus" />Créer le lien</>}</button></div>
+          <label className={tw("field-label")} htmlFor="destination-url">URL de destination <span>*</span></label>
+          <div className={tw("input-with-icon")}><Icon name="link" /><input id="destination-url" type="url" value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="https://exemple.com/ma-page" required autoFocus /></div>
+          <label className={tw("field-label")} htmlFor="custom-slug">Personnaliser votre lien <span className={tw("optional")}>(facultatif)</span></label>
+          <div className={tw("slug-input")}><input id="custom-slug" value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="Alias personnalisé" maxLength={32} /></div>
+          <button className={tw("expiration-toggle")} type="button" aria-expanded={showLimits} onClick={() => setShowLimits((value) => !value)}><Icon name="calendar" />Définir une expiration <span className={tw("optional")}>(facultatif)</span><Icon name="chevron" className={tw(`chevron${showLimits ? " expanded" : ""}`)} /></button>
+          {showLimits && <div className={tw("expiration-fields")}><label><span>Date d’expiration</span><input type="date" value={expiry} onChange={(event) => setExpiry(event.target.value)} /></label><label><span>Limite de clics</span><input type="number" min="1" value={clickLimit} onChange={(event) => setClickLimit(event.target.value)} placeholder="Ex. 100" /></label></div>}
+          {isSubmitting && <div className={tw("loading-message create-loading")} role="status"><span className={tw("loading-spinner")} /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Création de votre lien…"}</span></div>}
+          {error && <div className={tw("form-error")} role="alert">{error}</div>}
+          <div className={tw("modal-actions")}><button className={tw("cancel-button")} onClick={onClose} type="button" disabled={isSubmitting}>Annuler</button><button className={tw("primary-button")} type="submit" disabled={isSubmitting}>{isSubmitting ? <><span className={tw("loading-spinner")} />Création…</> : <><Icon name="plus" />Créer le lien</>}</button></div>
         </form>
       </section>
     </div>
@@ -548,30 +549,30 @@ function AuthModal({ initialMode, onClose, onAuthenticated }) {
   }
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-        <div className="modal-heading">
+    <div className={tw("modal-backdrop")} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className={tw("auth-modal")} role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div className={tw("modal-heading")}>
           <div>
-            <span className="modal-icon"><Icon name="link" /></span>
-            <div><h2 id="auth-title">{isSignup ? "Créer votre compte" : "Bon retour parmi nous"}</h2><p>{isSignup ? "Créez un accès à votre espace LinkPulse." : "Connectez-vous à votre espace LinkPulse."}</p></div>
+            <span className={tw("modal-icon")}><Icon name="link" /></span>
+            <div><h2 className={twTag("h2")} id="auth-title">{isSignup ? "Créer votre compte" : "Bon retour parmi nous"}</h2><p className={twTag("p")}>{isSignup ? "Créez un accès à votre espace LinkPulse." : "Connectez-vous à votre espace LinkPulse."}</p></div>
           </div>
-          <button className="modal-close" onClick={onClose} type="button" aria-label="Fermer">×</button>
+          <button className={tw("modal-close")} onClick={onClose} type="button" aria-label="Fermer">×</button>
         </div>
-        <div className="auth-tabs" role="tablist" aria-label="Type d’authentification">
-          <button className={`auth-tab${!isSignup ? " active" : ""}`} type="button" role="tab" aria-selected={!isSignup} onClick={() => changeMode("login")}>Se connecter</button>
-          <button className={`auth-tab${isSignup ? " active" : ""}`} type="button" role="tab" aria-selected={isSignup} onClick={() => changeMode("signup")}>Créer un compte</button>
+        <div className={tw("auth-tabs")} role="tablist" aria-label="Type d’authentification">
+          <button className={tw(`auth-tab${!isSignup ? " active" : ""}`)} type="button" role="tab" aria-selected={!isSignup} onClick={() => changeMode("login")}>Se connecter</button>
+          <button className={tw(`auth-tab${isSignup ? " active" : ""}`)} type="button" role="tab" aria-selected={isSignup} onClick={() => changeMode("signup")}>Créer un compte</button>
         </div>
         <form onSubmit={submit}>
-          <label className="field-label" htmlFor="auth-email">Adresse e-mail</label>
-          <div className="auth-input"><input id="auth-email" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required /></div>
-          <label className="field-label" htmlFor="auth-password">Mot de passe</label>
-          <div className="auth-input"><input id="auth-password" name="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? "8 caractères minimum" : "Votre mot de passe"} minLength={isSignup ? 8 : undefined} required /></div>
-          {isSignup && <><label className="field-label" htmlFor="auth-confirm-password">Confirmer le mot de passe</label><div className="auth-input"><input id="auth-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Répétez votre mot de passe" minLength={8} required /></div></>}
-          {isSubmitting && <div className="loading-message create-loading" role="status"><span className="loading-spinner" /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Connexion en cours…"}</span></div>}
-          {message && <p className="auth-notice" role="status">{message}</p>}
-          <button className="primary-button auth-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? <><span className="loading-spinner" />Veuillez patienter…</> : isSignup ? "Créer mon compte" : "Se connecter"}</button>
+          <label className={tw("field-label")} htmlFor="auth-email">Adresse e-mail</label>
+          <div className={tw("auth-input")}><input id="auth-email" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required /></div>
+          <label className={tw("field-label")} htmlFor="auth-password">Mot de passe</label>
+          <div className={tw("auth-input")}><input id="auth-password" name="password" type="password" autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? "8 caractères minimum" : "Votre mot de passe"} minLength={isSignup ? 8 : undefined} required /></div>
+          {isSignup && <><label className={tw("field-label")} htmlFor="auth-confirm-password">Confirmer le mot de passe</label><div className={tw("auth-input")}><input id="auth-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" placeholder="Répétez votre mot de passe" minLength={8} required /></div></>}
+          {isSubmitting && <div className={tw("loading-message create-loading")} role="status"><span className={tw("loading-spinner")} /><span>{slowRequest ? "Le serveur met plus de temps à démarrer. Le réveil peut prendre jusqu’à 30 secondes ; veuillez patienter." : "Connexion en cours…"}</span></div>}
+          {message && <p className={twTag("p") + " " + tw("auth-notice")} role="status">{message}</p>}
+          <button className={tw("primary-button auth-submit")} type="submit" disabled={isSubmitting}>{isSubmitting ? <><span className={tw("loading-spinner")} />Veuillez patienter…</> : isSignup ? "Créer mon compte" : "Se connecter"}</button>
         </form>
-        <p className="auth-switch">{isSignup ? "Vous avez déjà un compte ?" : "Vous n’avez pas encore de compte ?"} <button type="button" onClick={() => changeMode(isSignup ? "login" : "signup")}>{isSignup ? "Se connecter" : "Créer un compte"}</button></p>
+        <p className={twTag("p") + " " + tw("auth-switch")}>{isSignup ? "Vous avez déjà un compte ?" : "Vous n’avez pas encore de compte ?"} <button type="button" onClick={() => changeMode(isSignup ? "login" : "signup")}>{isSignup ? "Se connecter" : "Créer un compte"}</button></p>
       </section>
     </div>
   );
@@ -738,10 +739,10 @@ function App() {
         setQrLink(null);
       }
     }
-    document.body.style.overflow = "hidden";
+    document.body.classList.add("overflow-hidden");
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      document.body.classList.remove("overflow-hidden");
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [analyticsLink, authMode, createLoading, modalOpen, qrLink]);
@@ -758,7 +759,7 @@ function App() {
     function onKeyDown(event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        document.querySelector(".search-box input")?.focus();
+        document.querySelector("input[type=\"search\"]")?.focus();
       }
     }
     document.addEventListener("keydown", onKeyDown);
@@ -902,64 +903,64 @@ function App() {
 
   if (healthState !== "ready") {
     return (
-      <main className="app-startup">
-        <section className="app-startup-card" role={healthState === "error" ? "alert" : "status"}>
+      <main className={tw("app-startup")}>
+        <section className={tw("app-startup-card")} role={healthState === "error" ? "alert" : "status"}>
           <Brand href="/" />
-          {healthState === "checking" ? <><span className="loading-spinner" /><h1>Réveil du serveur en cours (~30s)…</h1><p>{healthSlowRequest ? "Le backend Render met un peu plus de temps à démarrer. Veuillez patienter." : "Connexion au backend LinkPulse…"}</p></> : <><h1>Connexion au backend impossible</h1><p>{healthError}</p><button className="primary-button" type="button" onClick={() => { setHealthState("checking"); setHealthSlowRequest(false); setHealthRetry((value) => value + 1); }}>Réessayer</button></>}
+          {healthState === "checking" ? <><span className={tw("loading-spinner")} /><h1 className={twTag("h1")}>Réveil du serveur en cours (~30s)…</h1><p className={twTag("p")}>{healthSlowRequest ? "Le backend Render met un peu plus de temps à démarrer. Veuillez patienter." : "Connexion au backend LinkPulse…"}</p></> : <><h1 className={twTag("h1")}>Connexion au backend impossible</h1><p className={twTag("p")}>{healthError}</p><button className={tw("primary-button")} type="button" onClick={() => { setHealthState("checking"); setHealthSlowRequest(false); setHealthRetry((value) => value + 1); }}>Réessayer</button></>}
         </section>
       </main>
     );
   }
 
   return (
-    <div className="app-shell">
+    <div className={tw("min-h-screen")}>
       <Sidebar linksCount={links.length} isOpen={menuOpen} activeSection={activeSection} onNavigate={navigate} user={currentUser} />
-      <main className="main-content" id="dashboard">
-        <header className="topbar">
-          <button className="mobile-menu" type="button" aria-label="Ouvrir la navigation" onClick={() => setMenuOpen((value) => !value)}><Icon name="menu" /></button>
-          <div className="breadcrumbs"><span>LinkPulse</span><span className="breadcrumb-divider">/</span><strong>Tableau de bord</strong></div>
-          <div className="topbar-actions">{currentUser ? <><span className="signed-in-email">{currentUser.email}</span><button className="auth-topbar-link" type="button" onClick={logout}>Se déconnecter</button></> : <><button className="auth-topbar-link" type="button" onClick={() => setAuthMode("login")}>Se connecter</button><button className="primary-button auth-topbar-button" type="button" onClick={() => setAuthMode("signup")}>Créer un compte</button></>}</div>
+      <main className={tw("ml-[248px] min-h-screen max-[1120px]:ml-[220px] max-[680px]:ml-0")} id="dashboard">
+        <header className={tw("topbar")}>
+          <button className={tw("mobile-menu")} type="button" aria-label="Ouvrir la navigation" onClick={() => setMenuOpen((value) => !value)}><Icon name="menu" /></button>
+          <div className={tw("breadcrumbs")}><span>LinkPulse</span><span className={tw("breadcrumb-divider")}>/</span><strong>Tableau de bord</strong></div>
+          <div className={tw("topbar-actions")}>{currentUser ? <><span className={tw("signed-in-email")}>{currentUser.email}</span><button className={tw("auth-topbar-link")} type="button" onClick={logout}>Se déconnecter</button></> : <><button className={tw("auth-topbar-link")} type="button" onClick={() => setAuthMode("login")}>Se connecter</button><button className={tw("primary-button auth-topbar-button")} type="button" onClick={() => setAuthMode("signup")}>Créer un compte</button></>}</div>
         </header>
 
-        <div className="page-content">
-          <section className="welcome-row"><div><p className="eyebrow"><span className="live-dot" /> VOTRE ESPACE LINKPULSE</p><h1>{currentUser ? `Bonjour ${currentUser.email.split("@")[0]}` : "Bienvenue sur LinkPulse"} <span className="wave" aria-hidden="true">✦</span></h1><p className="welcome-subtitle">{currentUser ? "Voici les données réelles de vos liens." : "Connectez-vous pour consulter et gérer vos liens."}</p></div></section>
+        <div className={tw("mx-auto max-w-[1420px] px-[42px] pt-[34px] pb-[22px] min-[1500px]:px-[55px] max-[1120px]:px-[28px] max-[680px]:px-4 max-[680px]:pt-[25px] max-[680px]:pb-[18px] max-[390px]:px-3")}>
+          <section className={tw("welcome-row")}><div><p className={twTag("p") + " " + tw("eyebrow")}><span className={tw("live-dot")} /> VOTRE ESPACE LINKPULSE</p><h1 className={twTag("h1")}>{currentUser ? `Bonjour ${currentUser.email.split("@")[0]}` : "Bienvenue sur LinkPulse"} <span className={tw("wave")} aria-hidden="true">✦</span></h1><p className={twTag("p") + " " + tw("welcome-subtitle")}>{currentUser ? "Voici les données réelles de vos liens." : "Connectez-vous pour consulter et gérer vos liens."}</p></div></section>
 
-          <section className="stats-grid" aria-label="Statistiques principales">
+          <section className={tw("stats-grid")} aria-label="Statistiques principales">
             <StatCard title="Clics au total" value={totalClicks.toLocaleString("fr-FR")} caption="Total cumulé renvoyé par l’API" icon="arrow" tone="purple" />
             <StatCard title="Mes liens" value={links.length.toLocaleString("fr-FR")} caption={currentUser ? "Liens de votre compte" : "Connectez-vous pour charger vos liens"} icon="link" tone="mint" />
           </section>
 
-          <section className="content-grid" id="analytics" aria-label="Analytiques des liens">
-            {!currentUser ? <article className="panel analytics-auth-prompt"><h2>Vos statistiques vous attendent</h2><p>Connectez-vous pour afficher les clics, les navigateurs, les systèmes et les pays de vos visiteurs.</p><button className="primary-button" type="button" onClick={() => setAuthMode("login")}>Se connecter</button></article> : dashboardStatsLoading ? <div className="analytics-loading" role="status"><span className="loading-spinner" /><span>Chargement des statistiques réelles…</span></div> : dashboardStatsError ? <div className="links-load-error" role="alert"><strong>Impossible de charger les statistiques</strong><span>{dashboardStatsError}</span><button className="cancel-button" type="button" onClick={retryDashboardStats}>Réessayer</button></div> : <>
-              <article className="panel activity-panel"><div className="panel-header"><div><h2>Activité des clics</h2><p>30 derniers jours · données de l’API</p></div></div><div className="chart-legend"><span><i className="legend-dot" />Clics</span><strong>{dashboardStats.totalClicks.toLocaleString("fr-FR")} <small>au total</small></strong></div><ActivityChart items={dashboardStats.byDay} /></article>
+          <section className={tw("content-grid")} id="analytics" aria-label="Analytiques des liens">
+            {!currentUser ? <article className={tw("panel analytics-auth-prompt")}><h2 className={twTag("h2")}>Vos statistiques vous attendent</h2><p className={twTag("p")}>Connectez-vous pour afficher les clics, les navigateurs, les systèmes et les pays de vos visiteurs.</p><button className={tw("primary-button")} type="button" onClick={() => setAuthMode("login")}>Se connecter</button></article> : dashboardStatsLoading ? <div className={tw("analytics-loading")} role="status"><span className={tw("loading-spinner")} /><span>Chargement des statistiques réelles…</span></div> : dashboardStatsError ? <div className={tw("links-load-error")} role="alert"><strong>Impossible de charger les statistiques</strong><span>{dashboardStatsError}</span><button className={tw("cancel-button")} type="button" onClick={retryDashboardStats}>Réessayer</button></div> : <>
+              <article className={tw("panel activity-panel")}><div className={tw("panel-header")}><div><h2 className={twTag("h2")}>Activité des clics</h2><p className={twTag("p")}>30 derniers jours · données de l’API</p></div></div><div className={tw("chart-legend")}><span><i className={tw("legend-dot")} />Clics</span><strong>{dashboardStats.totalClicks.toLocaleString("fr-FR")} <small>au total</small></strong></div><ActivityChart items={dashboardStats.byDay} /></article>
               <VisitorsPanel stats={dashboardStats} />
             </>}
           </section>
 
-          <section className="panel links-panel" id="links">
-            <div className="panel-header links-header"><div><h2>Mes liens</h2><p>Liens et statistiques chargés depuis votre compte</p></div><button className="primary-button" onClick={() => currentUser ? setModalOpen(true) : setAuthMode("login")} type="button"><Icon name="plus" />Créer un lien</button></div>
-            <div className="table-toolbar">
-              <div className="tabs" role="tablist" aria-label="Filtrer les liens">
-                {[["all", "Tous les liens"], ["active", "Actifs"], ["expired", "Expirés"]].map(([value, label]) => <button className={`tab${filter === value ? " active" : ""}`} key={value} onClick={() => changeLinkFilter(value)} type="button" role="tab" aria-selected={filter === value}>{label}{value === "all" && <span>{links.length}</span>}</button>)}
+          <section className={tw("panel links-panel")} id="links">
+            <div className={tw("panel-header links-header")}><div><h2 className={twTag("h2")}>Mes liens</h2><p className={twTag("p")}>Liens et statistiques chargés depuis votre compte</p></div><button className={tw("primary-button")} onClick={() => currentUser ? setModalOpen(true) : setAuthMode("login")} type="button"><Icon name="plus" />Créer un lien</button></div>
+            <div className={tw("table-toolbar")}>
+              <div className={tw("tabs")} role="tablist" aria-label="Filtrer les liens">
+                {[["all", "Tous les liens"], ["active", "Actifs"], ["expired", "Expirés"]].map(([value, label]) => <button className={tw(`tab${filter === value ? " active" : ""}`)} key={value} onClick={() => changeLinkFilter(value)} type="button" role="tab" aria-selected={filter === value}>{label}{value === "all" && <span>{links.length}</span>}</button>)}
               </div>
-              <label className="search-box"><Icon name="search" /><input type="search" value={query} onChange={(event) => changeSearchQuery(event.target.value)} placeholder="Rechercher un lien..." aria-label="Rechercher un lien" /><kbd>⌘ K</kbd></label>
+              <label className={tw("search-box")}><Icon name="search" /><input type="search" value={query} onChange={(event) => changeSearchQuery(event.target.value)} placeholder="Rechercher un lien..." aria-label="Rechercher un lien" /><kbd>⌘ K</kbd></label>
             </div>
-            <div className="table-wrap">
-              {linksLoading ? <LinkTableSkeleton slowRequest={linksSlowRequest} /> : linksError ? <div className="links-load-error" role="alert"><strong>Impossible de charger les liens</strong><span>{linksError}</span><button className="cancel-button" type="button" onClick={retryLinkLoad}>Réessayer</button></div> : !currentUser ? <div className="empty-state"><span className="empty-icon"><Icon name="link" /></span><strong>Connectez-vous pour voir vos liens</strong><span>Les liens sont privés et associés à votre compte.</span><button className="primary-button" type="button" onClick={() => setAuthMode("login")}>Se connecter</button></div> : <>
-                <table><thead><tr><th>LIEN</th><th>CLICS</th><th>CRÉÉ LE</th><th>STATUT</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{visibleLinks.map((link) => <LinkRow key={link.slug} link={link} onCopy={copyLink} onDetails={setAnalyticsLink} onQrCode={setQrLink} onDelete={deleteLink} />)}</tbody></table>
-                {filteredLinks.length === 0 && <div className="empty-state"><span className="empty-icon"><Icon name="search" /></span><strong>{links.length ? "Aucun lien trouvé" : "Aucun lien pour le moment"}</strong><span>{links.length ? "Essayez un autre mot-clé ou filtre." : "Créez un lien pour commencer."}</span></div>}
+            <div className={tw("table-wrap")}>
+              {linksLoading ? <LinkTableSkeleton slowRequest={linksSlowRequest} /> : linksError ? <div className={tw("links-load-error")} role="alert"><strong>Impossible de charger les liens</strong><span>{linksError}</span><button className={tw("cancel-button")} type="button" onClick={retryLinkLoad}>Réessayer</button></div> : !currentUser ? <div className={tw("empty-state")}><span className={tw("empty-icon")}><Icon name="link" /></span><strong>Connectez-vous pour voir vos liens</strong><span>Les liens sont privés et associés à votre compte.</span><button className={tw("primary-button")} type="button" onClick={() => setAuthMode("login")}>Se connecter</button></div> : <>
+                <table className={twTag("table")}><thead className={twTag("thead")}><tr><th className={twTag("th")}>LIEN</th><th className={twTag("th")}>CLICS</th><th className={twTag("th")}>CRÉÉ LE</th><th className={twTag("th")}>STATUT</th><th className={twTag("th")}><span className={tw("sr-only")}>Actions</span></th></tr></thead><tbody>{visibleLinks.map((link) => <LinkRow key={link.slug} link={link} onCopy={copyLink} onDetails={setAnalyticsLink} onQrCode={setQrLink} onDelete={deleteLink} />)}</tbody></table>
+                {filteredLinks.length === 0 && <div className={tw("empty-state")}><span className={tw("empty-icon")}><Icon name="search" /></span><strong>{links.length ? "Aucun lien trouvé" : "Aucun lien pour le moment"}</strong><span>{links.length ? "Essayez un autre mot-clé ou filtre." : "Créez un lien pour commencer."}</span></div>}
               </>}
             </div>
-            <div className="table-footer"><span>{linksLoading ? "Chargement des liens…" : linksError ? "Les liens ne sont pas disponibles" : !currentUser ? "Connectez-vous pour afficher vos liens" : filteredLinks.length ? `Affichage de ${visibleLinks.length} lien${visibleLinks.length > 1 ? "s" : ""} sur ${filteredLinks.length}` : "Aucun résultat"}</span>{!linksLoading && !linksError && currentUser && filteredLinks.length > 5 && <button className="view-all-button" type="button" onClick={() => setShowAll((value) => !value)}>{showAll ? "Réduire la liste ↑" : "Voir tous les liens →"}</button>}</div>
+            <div className={tw("table-footer")}><span>{linksLoading ? "Chargement des liens…" : linksError ? "Les liens ne sont pas disponibles" : !currentUser ? "Connectez-vous pour afficher vos liens" : filteredLinks.length ? `Affichage de ${visibleLinks.length} lien${visibleLinks.length > 1 ? "s" : ""} sur ${filteredLinks.length}` : "Aucun résultat"}</span>{!linksLoading && !linksError && currentUser && filteredLinks.length > 5 && <button className={tw("view-all-button")} type="button" onClick={() => setShowAll((value) => !value)}>{showAll ? "Réduire la liste ↑" : "Voir tous les liens →"}</button>}</div>
           </section>
-          <footer className="page-footer"><span>© LinkPulse</span><span>Vos liens, vos statistiques.</span></footer>
+          <footer className={tw("page-footer")}><span>© LinkPulse</span><span>Vos liens, vos statistiques.</span></footer>
         </div>
       </main>
       {modalOpen && <CreateLinkModal onClose={() => setModalOpen(false)} onCreate={createLink} isSubmitting={createLoading} slowRequest={createSlowRequest} />}
       {qrLink && <QRCodeModal link={qrLink} onClose={() => setQrLink(null)} />}
       {analyticsLink && <LinkAnalyticsModal link={analyticsLink} accessToken={accessToken} onClose={() => setAnalyticsLink(null)} />}
       {authMode && <AuthModal initialMode={authMode} onClose={() => setAuthMode("")} onAuthenticated={handleAuthenticated} />}
-      <div className={`toast${toast ? " visible" : ""}`} role="status" aria-live="polite">{toast}</div>
+      <div className={tw(`toast${toast ? " visible" : ""}`)} role="status" aria-live="polite">{toast}</div>
     </div>
   );
 }

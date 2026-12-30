@@ -2,9 +2,9 @@
 
 Raccourcisseur d’URL avec statistiques (projet GL).
 
-## Frontend React + Vite
+## Frontend React + Vite + Tailwind CSS
 
-L’application front-end est isolée dans `frontend/`, afin de la séparer du backend.
+L’application front-end est isolée dans `frontend/`, afin de la séparer du backend. Son interface est stylée avec les classes utilitaires Tailwind CSS.
 
 ```bash
 cd frontend
