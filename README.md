@@ -20,6 +20,8 @@ Les QR codes sont générés localement dans le navigateur pour chaque lien cré
 
 Configurer `VITE_API_URL` dans `frontend/.env.local` puis redémarrer Vite. En local, utiliser `http://localhost:8000`; le déploiement Render courant est `https://linkpulse-w2ih.onrender.com`. Le fichier local n’est pas versionné.
 
+Pour le développement local, `CORS_ORIGINS` côté backend doit autoriser les origines Vite `http://localhost:5173` et `http://127.0.0.1:5173` (les variantes `:5174` sont aussi prévues si Vite utilise ce port). Si `CORS_ORIGINS` est défini dans Render, ajoutez-y ces origines et le domaine exact du frontend, puis redéployez l’API.
+
 Le front utilise le contrat exposé par le backend :
 
 - `GET /health` vérifie le backend au démarrage et affiche un écran d’attente pendant son réveil.

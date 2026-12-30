@@ -64,3 +64,31 @@ def test_integration_2_redirection_302_puis_expiration_410(client):
     # 4. Deuxième accès GET /{code} -> Quota épuisé (HTTP 410 Gone)
     res_second = client.get(f"/{code}", follow_redirects=False)
     assert res_second.status_code == 410
+
+
+def test_cors_allows_local_vite_origins(client):
+    origins = (
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+    )
+    for origin in origins:
+        response = client.options(
+            "/health",
+            headers={"Origin": origin, "Access-Control-Request-Method": "GET"},
+        )
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == origin
+
+
+def test_cors_rejects_unlisted_origin(client):
+    response = client.options(
+        "/health",
+        headers={
+            "Origin": "https://example.org",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert response.status_code == 400
+    assert "access-control-allow-origin" not in response.headers
