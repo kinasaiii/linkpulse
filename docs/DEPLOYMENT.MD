@@ -47,9 +47,9 @@ Ce guide explique la procédure complète pour déployer **LinkPulse** en ligne 
 | `DATABASE_URL` | `postgresql+psycopg2://...` | URL PostgreSQL fournie par Neon |
 | `JWT_SECRET` | `une_chaine_aleatoire_longue_et_securisee` | Clé secrète pour signer les tokens JWT |
 | `JWT_EXPIRE_MINUTES` | `60` | Durée de validité du token en minutes |
-| `CORS_ORIGINS` | `https://linkpulse-app.vercel.app` | URL publique du frontend déployé pour que le frontend communique avec le backend |
+| `CORS_ORIGINS` | `https://linkpulse-dz.vercel.app` | URL publique du frontend déployé pour que le frontend communique avec le backend |
 | `BASE_URL` | `https://linkpulse-w2ih.onrender.com` | URL publique du backend Render |
-| `FRONTEND_URL` | `https://linkpulse-app.vercel.app` | URL publique du frontend Vercel |
+| `FRONTEND_URL` | `https://linkpulse-dz.vercel.app` | URL publique du frontend Vercel |
 
 5. Déployer et vérifier que `https://linkpulse-w2ih.onrender.com/health` renvoie `{"status": "ok"}`.
 
