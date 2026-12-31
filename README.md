@@ -1,33 +1,79 @@
-# LinkPulse
+# 🔗 LinkPulse — Raccourcisseur d'URL & Statistiques
 
-Raccourcisseur d’URL avec statistiques (projet GL).
+![CI Status](https://github.com/kinasaiii/linkpulse/actions/workflows/ci.yml/badge.svg)
 
-## Frontend React + Vite + Tailwind CSS
+**LinkPulse** est une application web qui permet de transformer des liens longs en liens courts personnalisés (avec base62 ou alias), de limiter leur durée de vie (par date ou nombre de clics maximum), de télécharger des QR Codes et de suivre les statistiques de visites en direct.
 
-L’application front-end est isolée dans `frontend/`, afin de la séparer du backend. Son interface est stylée avec les classes utilitaires Tailwind CSS.
+---
 
+## 👥 Équipe du Projet (GL 2026/2027)
+* **Membre 1 (Chef de Projet, DevOps/CI-CD, Tests, Déploiement & Documentation) :** Ainseri Iness (`@kinasaiii`)
+* **Membre 2 (Backend, Base de Données, Sécurité & Analytics) :** Taarkoubet Lynda (`@itaarkoubet-hub`)
+* **Membre 3 (Frontend, UX/UI, Graphiques & Intégration API) :** Benarbia Abdallah (`@Wassimben517`)
+
+
+---
+
+## 🌐 Liens du Projet en Ligne
+* **Dépôt GitHub :** <https://github.com/kinasaiii/linkpulse>
+* **Site Web (Frontend) :** <https://linkpulse-dz.vercel.app>
+* **Serveur API (Backend) :** <https://linkpulse-w2ih.onrender.com>
+* **Documentation API (Swagger) :** <https://linkpulse-w2ih.onrender.com/docs>
+* **Tableau Kanban Public :** <https://github.com/users/kinasaiii/projects/1>
+
+---
+
+## 🔑 Compte de Démonstration
+Vous pouvez tester immédiatement l'application en ligne avec ce compte pré-rempli :
+* **Email :** `demo@linkpulse.dz`
+* **Mot de passe :** `Demo1234!`
+
+*(Note : Le serveur gratuit Render se met en veille après 15 minutes d'inactivité; la première ouverture peut prendre ~30 secondes).*
+
+---
+
+## 🛠️ Technologies Utilisées
+* **Backend :** Python, FastAPI, SQLAlchemy, Alembic, Pytest, Black, Ruff
+* **Frontend :** React (Vite), Tailwind CSS, ESLint, Prettier
+* **Base de Données :** PostgreSQL (Neon)
+* **Hébergement & CI :** GitHub Actions, Render (API), Vercel (Site Web), Git
+
+---
+
+## 💻 Installation en Local
+
+### 1. Télécharger le projet
 ```bash
-cd frontend
-npm install
-npm run dev
+git clone https://github.com/kinasaiii/linkpulse.git
+cd linkpulse
 ```
 
-Créer le build de production avec `npm run build`.
+### 2. Lancer le Backend
+```bash
+cd backend                        # Entrer dans le dossier backend
+py -m venv .venv                  # Créer un environnement isolé pour Python
+source .venv/Scripts/activate     # Activer cet environnement
+pip install -r requirements.txt   # Installer FastAPI, SQLAlchemy, etc.
+cp .env.example .env              # Créer le fichier de configuration .env
+alembic upgrade head              # Créer les tables dans la base PostgreSQL
+python seed.py                    # Remplir la base avec le compte démo
+python -m uvicorn app.main:app --reload  # 8. Démarrer le serveur sur http://localhost:8000
+```
+L'API tourne sur `http://localhost:8000` (documentation sur `http://localhost:8000/docs`).
 
-### QR codes, authentification et contrat API
+### 3. Lancer le Frontend
+```bash
+cd frontend                       # Entrer dans le dossier frontend
+npm install                       # Installer React, Vite, Tailwind, etc.
+cp .env.example .env              # Créer le fichier .env (avec VITE_API_URL)
+npm run dev                       # Démarrer le site sur http://localhost:5173
+```
+Le site tourne sur `http://localhost:5173`.
 
-Les QR codes sont générés localement dans le navigateur pour chaque lien créé. Dans la liste, le bouton **QR code** ouvre aussi le code d’un lien existant et permet de le télécharger en PNG.
+---
 
-Configurer `VITE_API_URL` dans `frontend/.env.local` puis redémarrer Vite. En local, utiliser `http://localhost:8000`; le déploiement Render courant est `https://linkpulse-w2ih.onrender.com`. Le fichier local n’est pas versionné.
-
-Pour le développement local, `CORS_ORIGINS` côté backend doit autoriser les origines Vite `http://localhost:5173` et `http://127.0.0.1:5173` (les variantes `:5174` sont aussi prévues si Vite utilise ce port). Si `CORS_ORIGINS` est défini dans Render, ajoutez-y ces origines et le domaine exact du frontend, puis redéployez l’API.
-
-Le front utilise le contrat exposé par le backend :
-
-- `GET /health` vérifie le backend au démarrage et affiche un écran d’attente pendant son réveil.
-- `POST /auth/register` et `POST /auth/login` reçoivent `{ email, password }`. Le jeton bearer est gardé dans `localStorage` puis envoyé avec les appels authentifiés.
-- `GET /links` charge les liens du compte. `POST /links` reçoit `{ url, alias?, expires_at?, max_clicks? }`; le backend renvoie notamment `code`, `short_url`, `target_url` et `click_count`.
-- `DELETE /links/{code}` supprime un lien du compte.
-- `GET /links/{code}/stats` alimente les graphiques. Les répartitions navigateur, système et pays ont la forme `{ label, count }`.
-
-Les statistiques du tableau de bord sont agrégées à partir des réponses statistiques de chaque lien. Les liens ne sont pas simulés ; sans compte connecté, le front invite à se connecter et n’affiche aucune fausse donnée.
+## 📚 Documentation du Projet
+* [Diagrammes UML](docs/UML.md)
+* [Choix d'Architecture (ADR)](docs/ADR.md)
+* [Guide de Déploiement](docs/DEPLOYMENT.md)
+* [Bilan Sprint 1](docs/SPRINT_1.md) & [Bilan Sprint 2](docs/SPRINT_2.md)
