@@ -1,6 +1,6 @@
 # 🔗 LinkPulse — Raccourcisseur d'URL & Statistiques
 
-![CI Status](https://github.com/kinasaiii/linkpulse/blob/main/.github/workflows/ci.yml/badge.svg)
+![CI Status](https://github.com/kinasaiii/linkpulse/actions/workflows/ci.yml/badge.svg)
 
 **LinkPulse** est une application web qui permet de transformer des liens longs en liens courts personnalisés (avec base62 ou alias), de limiter leur durée de vie (par date ou nombre de clics maximum), de télécharger des QR Codes et de suivre les statistiques de visites en direct.
 
