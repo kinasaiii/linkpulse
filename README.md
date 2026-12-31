@@ -16,10 +16,10 @@
 
 ## 🌐 Liens du Projet en Ligne
 * **Dépôt GitHub :** <https://github.com/kinasaiii/linkpulse>
-* **Site Web (Frontend) :** [https://linkpulse-dz.vercel.app](https://linkpulse-dz.vercel.app)
-* **Serveur API (Backend) :** [https://linkpulse-w2ih.onrender.com](https://linkpulse-w2ih.onrender.com)
-* **Documentation API (Swagger) :** [https://linkpulse-w2ih.onrender.com](https://linkpulse-w2ih.onrender.com)
-* **Tableau Kanban Public :** [https://github.com/users/kinasaiii/projects/1](https://github.com/users/kinasaiii/projects/1)
+* **Site Web (Frontend) :** <https://linkpulse-dz.vercel.app>
+* **Serveur API (Backend) :** <https://linkpulse-w2ih.onrender.com>
+* **Documentation API (Swagger) :** <https://linkpulse-w2ih.onrender.com/docs>
+* **Tableau Kanban Public :** <https://github.com/users/kinasaiii/projects/1>
 
 ---
 
