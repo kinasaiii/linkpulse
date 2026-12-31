@@ -1,13 +1,13 @@
 ## 1. Diagramme de cas d'utilisation
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#1C1940", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#2A2560", "actorTextColor": "#FFFFFF", "actorBorder": "#7165E8", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}, "themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span { color: #FFFFFF !important; fill: #FFFFFF !important; background-color: #1C1940 !important; } .cluster-label span, .cluster-label p { color: #FFFFFF !important; } .flowchart-link, .transition, .relation, .note-edge, .actor-line, .messageLine0, .messageLine1, .loopLine { stroke: #333333 !important; } marker path, marker circle { fill: #333333 !important; stroke: #333333 !important; } .cluster rect { fill: #D9D8E0 !important; stroke: #333333 !important; } .cluster-label span, .cluster-label p { color: #1F1F24 !important; } .edgeLabel, .edgeLabel p, .edgeLabel span { color: #1F1F24 !important; fill: #1F1F24 !important; background-color: #FFFFFF !important; }"}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#333333", "textColor": "#E8EAED", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "titleColor": "#E8EAED", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart LR
     V(["👤 Visiteur<br/>(Anonyme)"])
     C(["👤 Créateur / Association<br/>(Authentifié)"])
 
-    subgraph L[Système LinkPulse]
-        A["Accéder à un lien court<br/>(GET /{code})"]
+    subgraph L["Système LinkPulse"]
+        A["Accéder à un lien court<br/>(GET /code)"]
         B["S'inscrire / Se connecter (JWT)"]
         D["Créer un lien court<br/>(Base62 ou Alias)"]
         E["Configurer expiration<br/>(Date / Max Clics)"]
@@ -29,7 +29,7 @@ flowchart LR
 
     classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
     linkStyle default stroke:#333333
-    style L fill:#D9D8E0,stroke:#333333,color:#1F1F24
+    style L fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
 ```
 
 ---
@@ -37,7 +37,7 @@ flowchart LR
 ## 2. Diagramme de classes
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#1C1940", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#2A2560", "actorTextColor": "#FFFFFF", "actorBorder": "#7165E8", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}, "themeCSS": " .flowchart-link, .transition, .relation, .note-edge, .actor-line, .messageLine0, .messageLine1, .loopLine { stroke: #333333 !important; } marker path, marker circle { fill: #333333 !important; stroke: #333333 !important; } .cluster rect { fill: #D9D8E0 !important; stroke: #333333 !important; } .cluster-label span, .cluster-label p { color: #1F1F24 !important; } .edgeLabel, .edgeLabel p, .edgeLabel span { color: #1F1F24 !important; fill: #1F1F24 !important; background-color: #FFFFFF !important; }"}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "classText": "#FFFFFF"}}}%%
 classDiagram
     class User {
         +id: UUID
@@ -95,14 +95,14 @@ classDiagram
 ## 3. Diagramme de séquence — Ouverture d'un lien court
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#B4AEF5", "noteTextColor": "#17152F", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#7165E8", "actorTextColor": "#FFFFFF", "actorBorder": "#B4AEF5", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}, "themeCSS": ".actor { fill: #7165E8 !important; stroke: #7165E8 !important; } text.actor, text.actor tspan { fill: #FFFFFF !important; stroke: none !important; } .actor-line, .messageLine0, .messageLine1, .loopLine { stroke: #333333 !important; } .note { fill: #B4AEF5 !important; stroke: #7165E8 !important; } .noteText, .noteText tspan { fill: #17152F !important; } .labelBox { fill: #2A2560 !important; stroke: #7165E8 !important; } .labelText { fill: #FFFFFF !important; } .messageText, .loopText, .loopText tspan { fill: #1F1F24 !important; } .actor-man circle, .actor-man line { fill: #7165E8 !important; stroke: #B4AEF5 !important; } .flowchart-link, .transition, .relation, .note-edge, .actor-line, .messageLine0, .messageLine1, .loopLine { stroke: #333333 !important; } marker path, marker circle { fill: #333333 !important; stroke: #333333 !important; } .cluster rect { fill: #D9D8E0 !important; stroke: #333333 !important; } .cluster-label span, .cluster-label p { color: #1F1F24 !important; } .edgeLabel, .edgeLabel p, .edgeLabel span { color: #1F1F24 !important; fill: #1F1F24 !important; background-color: #FFFFFF !important; } g.actor-man text, g.actor-man tspan, .actor-man > text > tspan { fill: #1F1F24 !important; } text.actor.actor-man tspan, text.actor-man tspan, g.actor-man text.actor tspan, g.actor-man text.actor { fill: #1F1F24 !important; }"}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#B4AEF5", "noteTextColor": "#17152F", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#7165E8", "actorTextColor": "#FFFFFF", "actorBorder": "#B4AEF5", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}}}%%
 sequenceDiagram
     actor Visiteur
     participant API as Backend
     participant DB as Base de données
     participant Geo as API ipwho.is
 
-    Visiteur->>API: GET /{code}
+    Visiteur->>API: GET /code
     API->>DB: Chercher le lien
     DB-->>API: Résultat
 
@@ -136,7 +136,7 @@ sequenceDiagram
 ## 4. Diagramme d'états — Cycle de vie d'un lien
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#1C1940", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#2A2560", "actorTextColor": "#FFFFFF", "actorBorder": "#7165E8", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}, "themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span { color: #FFFFFF !important; fill: #FFFFFF !important; background-color: #1C1940 !important; } .cluster-label span, .cluster-label p { color: #FFFFFF !important; } .flowchart-link, .transition, .relation, .note-edge, .actor-line, .messageLine0, .messageLine1, .loopLine { stroke: #333333 !important; } marker path, marker circle { fill: #333333 !important; stroke: #333333 !important; } .cluster rect { fill: #D9D8E0 !important; stroke: #333333 !important; } .cluster-label span, .cluster-label p { color: #1F1F24 !important; } .edgeLabel, .edgeLabel p, .edgeLabel span { color: #1F1F24 !important; fill: #1F1F24 !important; background-color: #FFFFFF !important; }"}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "noteBkgColor": "#1C1940", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}}}%%
 stateDiagram-v2
     [*] --> ACTIF : Créer le lien
 
@@ -167,30 +167,30 @@ stateDiagram-v2
 ## 5. Diagramme d'activité — Création d'un lien
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#1C1940", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#2A2560", "actorTextColor": "#FFFFFF", "actorBorder": "#7165E8", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}, "themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span { color: #FFFFFF !important; fill: #FFFFFF !important; background-color: #1C1940 !important; } .cluster-label span, .cluster-label p { color: #FFFFFF !important; } .flowchart-link, .transition, .relation, .note-edge, .actor-line, .messageLine0, .messageLine1, .loopLine { stroke: #333333 !important; } marker path, marker circle { fill: #333333 !important; stroke: #333333 !important; } .cluster rect { fill: #D9D8E0 !important; stroke: #333333 !important; } .cluster-label span, .cluster-label p { color: #1F1F24 !important; } .edgeLabel, .edgeLabel p, .edgeLabel span { color: #1F1F24 !important; fill: #1F1F24 !important; background-color: #FFFFFF !important; }"}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart TD
-    A([Début]) --> B[Recevoir les informations du lien]
-    B --> C{Token JWT valide ?}
+    A(["Début"]) --> B["Recevoir les informations du lien"]
+    B --> C{"Token JWT valide ?"}
 
-    C -- Non --> D[Erreur 401 : utilisateur non connecté]
-    C -- Oui --> E{URL valide ?}
+    C -- "Non" --> D["Erreur 401 : utilisateur non connecté"]
+    C -- "Oui" --> E{"URL valide ?"}
 
-    E -- Non --> F[Erreur 400 : URL invalide]
-    E -- Oui --> G{Domaine autorisé ?}
+    E -- "Non" --> F["Erreur 400 : URL invalide"]
+    E -- "Oui" --> G{"Domaine autorisé ?"}
 
-    G -- Non --> H[Erreur 403 : domaine non autorisé]
-    G -- Oui --> I{Alias déjà utilisé ?}
+    G -- "Non" --> H["Erreur 403 : domaine non autorisé"]
+    G -- "Oui" --> I{"Alias déjà utilisé ?"}
 
-    I -- Oui --> J[Erreur 409 : alias déjà utilisé]
-    I -- Non --> K[Générer un code court]
+    I -- "Oui" --> J["Erreur 409 : alias déjà utilisé"]
+    I -- "Non" --> K["Générer un code court"]
 
-    K --> M{Code déjà utilisé ?}
-    M -- Oui --> N[Générer un autre code]
+    K --> M{"Code déjà utilisé ?"}
+    M -- "Oui" --> N["Générer un autre code"]
     N --> M
-    M -- Non --> O[Enregistrer le lien]
-    O --> P[201 : retourner le lien créé]
+    M -- "Non" --> O["Enregistrer le lien"]
+    O --> P["201 : retourner le lien créé"]
 
-    D --> Q([Fin])
+    D --> Q(["Fin"])
     F --> Q
     H --> Q
     J --> Q
@@ -207,33 +207,33 @@ flowchart TD
 ## 6. Diagramme de déploiement
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#1C1940", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#2A2560", "actorTextColor": "#FFFFFF", "actorBorder": "#7165E8", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}, "themeCSS": ".edgeLabel, .edgeLabel p, .edgeLabel span { color: #FFFFFF !important; fill: #FFFFFF !important; background-color: #1C1940 !important; } .cluster-label span, .cluster-label p { color: #FFFFFF !important; } .flowchart-link, .transition, .relation, .note-edge, .actor-line, .messageLine0, .messageLine1, .loopLine { stroke: #333333 !important; } marker path, marker circle { fill: #333333 !important; stroke: #333333 !important; } .cluster rect { fill: #D9D8E0 !important; stroke: #333333 !important; } .cluster-label span, .cluster-label p { color: #1F1F24 !important; } .edgeLabel, .edgeLabel p, .edgeLabel span { color: #1F1F24 !important; fill: #1F1F24 !important; background-color: #FFFFFF !important; }"}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#333333", "textColor": "#E8EAED", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "edgeLabelBackground": "#FFFFFF"}}}%%
 flowchart TB
-    U[Appareil de l'utilisateur<br/>Navigateur web]
+    U["Appareil de l'utilisateur<br/>Navigateur web"]
 
-    subgraph V[Vercel]
-        FE[Frontend React / Vite]
+    subgraph V["Vercel"]
+        FE["Frontend React / Vite"]
     end
 
-    subgraph R[Render]
-        BE[Backend FastAPI]
+    subgraph R["Render"]
+        BE["Backend FastAPI"]
     end
 
-    subgraph N[Neon]
-        DB[(Base de données PostgreSQL)]
+    subgraph N["Neon"]
+        DB[("Base de données PostgreSQL")]
     end
 
-    GEO[API ipwho.is<br/>Géolocalisation]
+    GEO["API ipwho.is<br/>Géolocalisation"]
 
-    U -->|HTTPS| FE
-    U -->|Requêtes API| BE
-    FE -->|HTTPS / JSON| BE
-    BE -->|SQL| DB
-    BE -->|HTTPS| GEO
+    U -->|"HTTPS"| FE
+    U -->|"Requêtes API"| BE
+    FE -->|"HTTPS / JSON"| BE
+    BE -->|"SQL"| DB
+    BE -->|"HTTPS"| GEO
 
     classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
     linkStyle default stroke:#333333
-    style V fill:#D9D8E0,stroke:#333333,color:#1F1F24
-    style R fill:#D9D8E0,stroke:#333333,color:#1F1F24
-    style N fill:#D9D8E0,stroke:#333333,color:#1F1F24
+    style V fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
+    style R fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
+    style N fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
 ```
