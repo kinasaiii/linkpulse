@@ -6,7 +6,7 @@
 
 ---
 
-## 👥 Équipe du Projet (GL 2026/2027)
+## Équipe du Projet (GL 2026/2027)
 * **Membre 1 (Chef de Projet, DevOps/CI-CD, Tests, Déploiement & Documentation) :** Ainseri Iness (`@kinasaiii`)
 * **Membre 2 (Backend, Base de Données, Sécurité & Analytics) :** Taarkoubet Lynda (`@itaarkoubet-hub`)
 * **Membre 3 (Frontend, UX/UI, Graphiques & Intégration API) :** Benarbia Abdallah (`@Wassimben517`)
@@ -14,7 +14,7 @@
 
 ---
 
-## 🌐 Liens du Projet en Ligne
+## Liens du Projet en Ligne
 * **Dépôt GitHub :** <https://github.com/kinasaiii/linkpulse>
 * **Site Web (Frontend) :** <https://linkpulse-dz.vercel.app>
 * **Serveur API (Backend) :** <https://linkpulse-w2ih.onrender.com>
@@ -23,7 +23,7 @@
 
 ---
 
-## 🔑 Compte de Démonstration
+## Compte de Démonstration
 Vous pouvez tester immédiatement l'application en ligne avec ce compte pré-rempli :
 * **Email :** `demo@linkpulse.dz`
 * **Mot de passe :** `Demo1234!`
@@ -32,7 +32,7 @@ Vous pouvez tester immédiatement l'application en ligne avec ce compte pré-rem
 
 ---
 
-## 🛠️ Technologies Utilisées
+## Technologies Utilisées
 * **Backend :** Python, FastAPI, SQLAlchemy, Alembic, Pytest, Black, Ruff
 * **Frontend :** React (Vite), Tailwind CSS, ESLint, Prettier
 * **Base de Données :** PostgreSQL (Neon)
@@ -40,7 +40,7 @@ Vous pouvez tester immédiatement l'application en ligne avec ce compte pré-rem
 
 ---
 
-## 💻 Installation en Local
+## Installation en Local
 
 ### 1. Télécharger le projet
 ```bash
@@ -72,8 +72,9 @@ Le site tourne sur `http://localhost:5173`.
 
 ---
 
-## 📚 Documentation du Projet
+## Documentation du Projet
 * [Diagrammes UML](docs/UML.md)
 * [Choix d'Architecture (ADR)](docs/ADR.md)
 * [Guide de Déploiement](docs/DEPLOYMENT.md)
 * [Bilan Sprint 1](docs/SPRINT_1.md) & [Bilan Sprint 2](docs/SPRINT_2.md)
+* [Support de Présentation (PDF)](docs/presentation.pdf)
