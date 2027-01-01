@@ -1,7 +1,7 @@
 ## 1. Diagramme de cas d'utilisation
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#333333", "textColor": "#E8EAED", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "titleColor": "#E8EAED", "edgeLabelBackground": "#FFFFFF"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "titleColor": "#FFFFFF", "edgeLabelBackground": "#202124"}}}%%
 flowchart LR
     V(["👤 Visiteur<br/>(Anonyme)"])
     C(["👤 Créateur / Association<br/>(Authentifié)"])
@@ -28,8 +28,8 @@ flowchart LR
     A -. "«Enrichir IP asynchrone»" .-> GEO
 
     classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
-    linkStyle default stroke:#333333
-    style L fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
+    linkStyle default stroke:#A1A1AA
+    style L fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
 ```
 
 ---
@@ -37,7 +37,7 @@ flowchart LR
 ## 2. Diagramme de classes
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "classText": "#FFFFFF"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "classText": "#FFFFFF", "edgeLabelBackground": "#202124"}}}%%
 classDiagram
     class User {
         +id: UUID
@@ -95,7 +95,7 @@ classDiagram
 ## 3. Diagramme de séquence — Ouverture d'un lien court
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "clusterBkg": "#D9D8E0", "clusterBorder": "#333333", "titleColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF", "noteBkgColor": "#B4AEF5", "noteTextColor": "#17152F", "noteBorderColor": "#7165E8", "classText": "#FFFFFF", "actorBkg": "#7165E8", "actorTextColor": "#FFFFFF", "actorBorder": "#B4AEF5", "actorLineColor": "#333333", "signalColor": "#333333", "signalTextColor": "#1F1F24", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#333333", "labelTextColor": "#FFFFFF", "loopTextColor": "#1F1F24", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#D1D5DB", "textColor": "#FFFFFF", "noteBkgColor": "#2A2560", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "actorBkg": "#7165E8", "actorTextColor": "#FFFFFF", "actorBorder": "#B4AEF5", "actorLineColor": "#A1A1AA", "signalColor": "#E5E7EB", "signalTextColor": "#FFFFFF", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#7165E8", "labelTextColor": "#FFFFFF", "loopTextColor": "#FFFFFF"}}}%%
 sequenceDiagram
     actor Visiteur
     participant API as Backend
@@ -136,7 +136,7 @@ sequenceDiagram
 ## 4. Diagramme d'états — Cycle de vie d'un lien
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "noteBkgColor": "#1C1940", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "transitionColor": "#333333", "transitionLabelColor": "#1F1F24", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "noteBkgColor": "#2A2560", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "transitionColor": "#A1A1AA", "transitionLabelColor": "#FFFFFF", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560", "edgeLabelBackground": "#202124"}}}%%
 stateDiagram-v2
     [*] --> ACTIF : Créer le lien
 
@@ -167,7 +167,7 @@ stateDiagram-v2
 ## 5. Diagramme d'activité — Création d'un lien
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": false, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "secondaryColor": "#1C1940", "tertiaryColor": "#D9D8E0", "mainBkg": "#2A2560", "nodeBorder": "#7165E8", "lineColor": "#333333", "textColor": "#1F1F24", "edgeLabelBackground": "#FFFFFF"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "edgeLabelBackground": "#202124"}}}%%
 flowchart TD
     A(["Début"]) --> B["Recevoir les informations du lien"]
     B --> C{"Token JWT valide ?"}
@@ -199,7 +199,7 @@ flowchart TD
     classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
     classDef decision fill:#1C1940,stroke:#7165E8,color:#FFFFFF
     class C,E,G,I,M decision
-    linkStyle default stroke:#333333
+    linkStyle default stroke:#A1A1AA
 ```
 
 ----
@@ -207,7 +207,7 @@ flowchart TD
 ## 6. Diagramme de déploiement
 
 ```mermaid
-%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "background": "#FFFFFF", "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#333333", "textColor": "#E8EAED", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "edgeLabelBackground": "#FFFFFF"}}}%%
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "edgeLabelBackground": "#202124"}}}%%
 flowchart TB
     U["Appareil de l'utilisateur<br/>Navigateur web"]
 
@@ -232,8 +232,8 @@ flowchart TB
     BE -->|"HTTPS"| GEO
 
     classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
-    linkStyle default stroke:#333333
-    style V fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
-    style R fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
-    style N fill:#202124,stroke:#3C4043,stroke-width:2px,color:#E8EAED
+    linkStyle default stroke:#A1A1AA
+    style V fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
+    style R fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
+    style N fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
 ```
