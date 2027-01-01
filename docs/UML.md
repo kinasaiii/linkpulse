@@ -171,7 +171,7 @@ flowchart TD
     E -- "Non" --> F["Erreur 422 : URL invalide"]
     E -- "Oui" --> G{"Domaine autorisé ?"}
 
-    G -- "Non" --> H["Erreur 42 : domaine non autorisé"]
+    G -- "Non" --> H["Erreur 422 : domaine non autorisé"]
     G -- "Oui" --> I{"Alias déjà utilisé ?"}
 
     I -- "Oui" --> J["Erreur 409 : alias déjà utilisé"]
