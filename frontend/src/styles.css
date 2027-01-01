@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @source inline("w-[{0..100}%]");
 
 @theme {
@@ -7,8 +7,8 @@
   --color-line: #ececf3;
   --color-purple: #7165e8;
   --color-purple-dark: #5d50d7;
-  --font-sans: "DM Sans", sans-serif;
-  --font-display: "Manrope", sans-serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-display: 'Manrope', sans-serif;
 
   --animate-modal-in: modal-in 0.18s ease-out;
   --animate-loading-spin: loading-spin 0.75s linear infinite;

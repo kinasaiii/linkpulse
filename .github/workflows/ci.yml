@@ -42,6 +42,7 @@ jobs:
         env:
           DATABASE_URL: "sqlite:///./test.db"
           JWT_SECRET: "ci_test_secret_key"
+          BASE_URL: "http://localhost:8000"
 
   frontend-ci:
     name: Frontend - Linting & Build

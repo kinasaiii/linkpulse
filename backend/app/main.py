@@ -1,16 +1,16 @@
 # Ce fichier est le point de départ de l'application.
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 # On importe les routes d'inscription et de connexion (fichier auth.py).
 from app.auth import router as auth_router
+from app.config import settings
 from app.links import router as links_router
 
 # On importe la route de redirection (fichier redirect.py).
 from app.redirect import router as redirect_router
 from app.stats import router as stats_router
-from fastapi.middleware.cors import CORSMiddleware
-from app.config import settings
 
 # Création de l'application.
 app = FastAPI(title="LinkPulse API")
@@ -27,7 +27,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-) 
+)
+
 
 # Route de santé : elle permet de vérifier que le serveur fonctionne.
 @app.get("/health")
