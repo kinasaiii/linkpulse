@@ -1,0 +1,239 @@
+## 1. Diagramme de cas d'utilisation
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "titleColor": "#FFFFFF", "edgeLabelBackground": "#202124"}}}%%
+flowchart LR
+    V(["👤 Visiteur<br/>(Anonyme)"])
+    C(["👤 Créateur / Association<br/>(Authentifié)"])
+
+    subgraph L["Système LinkPulse"]
+        A["Accéder à un lien court<br/>(GET /code)"]
+        B["S'inscrire / Se connecter (JWT)"]
+        D["Créer un lien court<br/>(Base62 ou Alias)"]
+        E["Configurer expiration<br/>(Date / Max Clics)"]
+        F["Gérer ses liens<br/>(Lister, Modifier,<br/>Désactiver, Supprimer)"]
+        G["Générer & Télécharger<br/>un QR Code"]
+        H["Consulter le tableau<br/>de bord analytique"]
+    end
+
+    GEO(["🌐 API Géolocalisation<br/>(ipwho.is)"])
+
+    V --> A
+    C --> B
+    C --> D
+    C --> E
+    C --> F
+    C --> G
+    C --> H
+    A -. "«Enrichir IP asynchrone»" .-> GEO
+
+    classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+    linkStyle default stroke:#A1A1AA
+    style L fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
+```
+
+---
+
+## 2. Diagramme de classes
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "classText": "#FFFFFF", "edgeLabelBackground": "#202124"}}}%%
+classDiagram
+    class User {
+        +id: UUID
+        +email: String
+        +hashed_password: String
+        +created_at: DateTime
+        +register(email, password) void
+        +verify_password(password) Boolean
+    }
+
+    class Link {
+        +id: UUID
+        +user_id: UUID
+        +code: String
+        +original_url: String
+        +status: LinkStatus
+        +click_count: Integer
+        +max_clicks: Integer
+        +expires_at: DateTime
+        +created_at: DateTime
+        +is_accessible() Boolean
+        +increment_click() void
+    }
+
+    class ClickLog {
+        +id: UUID
+        +link_id: UUID
+        +clicked_at: DateTime
+        +browser: String
+        +os: String
+        +country: String
+        +ip_hash: String
+    }
+
+    class LinkStatus {
+        <<enumeration>>
+        ACTIF
+        EXPIRE
+        EPUISE
+        DESACTIVE
+    }
+
+    User "1" --> "0..*" Link : crée
+    Link "1" --> "0..*" ClickLog : reçoit
+    Link "0..*" --> "1" LinkStatus : possède
+
+    style User fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+    style Link fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+    style ClickLog fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+    style LinkStatus fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+```
+
+---
+
+## 3. Diagramme de séquence — Ouverture d'un lien court
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#D1D5DB", "textColor": "#FFFFFF", "noteBkgColor": "#2A2560", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "actorBkg": "#7165E8", "actorTextColor": "#FFFFFF", "actorBorder": "#B4AEF5", "actorLineColor": "#A1A1AA", "signalColor": "#E5E7EB", "signalTextColor": "#FFFFFF", "labelBoxBkgColor": "#2A2560", "labelBoxBorderColor": "#7165E8", "labelTextColor": "#FFFFFF", "loopTextColor": "#FFFFFF"}}}%%
+sequenceDiagram
+    actor Visiteur
+    participant API as Backend
+    participant DB as Base de données
+    participant Geo as API ipwho.is
+
+    Visiteur->>API: GET /code
+    API->>DB: Chercher le lien
+    DB-->>API: Résultat
+
+    alt Lien introuvable
+        API-->>Visiteur: 404 - Lien introuvable
+    else Lien non disponible
+        Note over API,DB: Lien expiré, désactivé ou limite de clics atteinte
+        API-->>Visiteur: 410 - Lien indisponible
+    else Lien valide
+        API->>DB: Ajouter 1 au compteur
+        DB-->>API: Compteur mis à jour
+        API-->>Visiteur: 302 - Redirection vers l'URL
+
+        Note over API: La suite se fait en arrière-plan
+        API->>API: Lire le navigateur et le système
+        API->>Geo: Chercher le pays (timeout 1,5 s)
+
+        alt Pays trouvé
+            Geo-->>API: Retourner le pays
+            API->>DB: Enregistrer le clic avec le pays
+        else Erreur ou timeout
+            Geo-->>API: Erreur ou aucune réponse
+            API->>API: country = null
+            API->>DB: Enregistrer le clic avec country = null
+        end
+    end
+```
+
+---
+
+## 4. Diagramme d'états — Cycle de vie d'un lien
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "noteBkgColor": "#2A2560", "noteTextColor": "#FFFFFF", "noteBorderColor": "#7165E8", "transitionColor": "#A1A1AA", "transitionLabelColor": "#FFFFFF", "specialStateColor": "#7165E8", "stateLabelColor": "#FFFFFF", "stateBkg": "#2A2560", "edgeLabelBackground": "#202124"}}}%%
+stateDiagram-v2
+    [*] --> ACTIF : Créer le lien
+
+    ACTIF --> EXPIRE : Date dépassée
+    ACTIF --> EPUISE : Limite de clics atteinte
+    ACTIF --> DESACTIVE : Désactiver le lien
+
+    DESACTIVE --> ACTIF : Réactiver le lien
+    DESACTIVE --> EXPIRE : Date dépassée
+
+    ACTIF --> [*] : Supprimer le lien
+    DESACTIVE --> [*] : Supprimer le lien
+    EXPIRE --> [*] : Supprimer le lien
+    EPUISE --> [*] : Supprimer le lien
+
+    note right of EXPIRE
+        Un lien expiré, épuisé ou désactivé
+        ne peut plus être ouvert.
+        Le serveur répond 410.
+    end note
+
+    classDef violet fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+    class ACTIF,EXPIRE,EPUISE,DESACTIVE violet
+```
+
+---
+
+## 5. Diagramme d'activité — Création d'un lien
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "edgeLabelBackground": "#202124"}}}%%
+flowchart TD
+    A(["Début"]) --> B["Recevoir les informations du lien"]
+    B --> C{"Token JWT valide ?"}
+
+    C -- "Non" --> D["Erreur 401 : utilisateur non connecté"]
+    C -- "Oui" --> E{"URL valide ?"}
+
+    E -- "Non" --> F["Erreur 400 : URL invalide"]
+    E -- "Oui" --> G{"Domaine autorisé ?"}
+
+    G -- "Non" --> H["Erreur 403 : domaine non autorisé"]
+    G -- "Oui" --> I{"Alias déjà utilisé ?"}
+
+    I -- "Oui" --> J["Erreur 409 : alias déjà utilisé"]
+    I -- "Non" --> K["Générer un code court"]
+
+    K --> M{"Code déjà utilisé ?"}
+    M -- "Oui" --> N["Générer un autre code"]
+    N --> M
+    M -- "Non" --> O["Enregistrer le lien"]
+    O --> P["201 : retourner le lien créé"]
+
+    D --> Q(["Fin"])
+    F --> Q
+    H --> Q
+    J --> Q
+    P --> Q
+
+    classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+    classDef decision fill:#1C1940,stroke:#7165E8,color:#FFFFFF
+    class C,E,G,I,M decision
+    linkStyle default stroke:#A1A1AA
+```
+
+----
+
+## 6. Diagramme de déploiement
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "clusterBkg": "#202124", "clusterBorder": "#3C4043", "edgeLabelBackground": "#202124"}}}%%
+flowchart TB
+    U["Appareil de l'utilisateur<br/>Navigateur web"]
+
+    subgraph V["Vercel"]
+        FE["Frontend React / Vite"]
+    end
+
+    subgraph R["Render"]
+        BE["Backend FastAPI"]
+    end
+
+    subgraph N["Neon"]
+        DB[("Base de données PostgreSQL")]
+    end
+
+    GEO["API ipwho.is<br/>Géolocalisation"]
+
+    U -->|"HTTPS"| FE
+    U -->|"Requêtes API"| BE
+    FE -->|"HTTPS / JSON"| BE
+    BE -->|"SQL"| DB
+    BE -->|"HTTPS"| GEO
+
+    classDef default fill:#2A2560,stroke:#7165E8,color:#FFFFFF
+    linkStyle default stroke:#A1A1AA
+    style V fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
+    style R fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
+    style N fill:#202124,stroke:#3C4043,stroke-width:2px,color:#FFFFFF
+```
