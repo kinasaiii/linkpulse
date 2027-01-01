@@ -168,10 +168,10 @@ flowchart TD
     C -- "Non" --> D["Erreur 401 : utilisateur non connecté"]
     C -- "Oui" --> E{"URL valide ?"}
 
-    E -- "Non" --> F["Erreur 400 : URL invalide"]
+    E -- "Non" --> F["Erreur 422 : URL invalide"]
     E -- "Oui" --> G{"Domaine autorisé ?"}
 
-    G -- "Non" --> H["Erreur 403 : domaine non autorisé"]
+    G -- "Non" --> H["Erreur 42 : domaine non autorisé"]
     G -- "Oui" --> I{"Alias déjà utilisé ?"}
 
     I -- "Oui" --> J["Erreur 409 : alias déjà utilisé"]
