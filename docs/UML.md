@@ -11,7 +11,7 @@ flowchart LR
         B["S'inscrire / Se connecter (JWT)"]
         D["Créer un lien court<br/>(Base62 ou Alias)"]
         E["Configurer expiration<br/>(Date / Max Clics)"]
-        F["Gérer ses liens<br/>(Lister, Modifier,<br/>Désactiver, Supprimer)"]
+        F["Gérer ses liens<br/>(Lister, Modifier,<br/> Supprimer)"]
         G["Générer & Télécharger<br/>un QR Code"]
         H["Consulter le tableau<br/>de bord analytique"]
     end
@@ -40,20 +40,19 @@ flowchart LR
 %%{init: {"theme": "base", "themeVariables": {"darkMode": true, "primaryColor": "#2A2560", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#7165E8", "lineColor": "#A1A1AA", "textColor": "#FFFFFF", "classText": "#FFFFFF", "edgeLabelBackground": "#202124"}}}%%
 classDiagram
     class User {
-        +id: UUID
+        +id: Integer
         +email: String
-        +hashed_password: String
+        +password_hash: String
         +created_at: DateTime
         +register(email, password) void
         +verify_password(password) Boolean
     }
 
     class Link {
-        +id: UUID
-        +user_id: UUID
+        +id: Integer
+        +owner_id: Integer
         +code: String
-        +original_url: String
-        +status: LinkStatus
+        +target_url: String
         +click_count: Integer
         +max_clicks: Integer
         +expires_at: DateTime
@@ -63,8 +62,8 @@ classDiagram
     }
 
     class ClickLog {
-        +id: UUID
-        +link_id: UUID
+        +id: Integer
+        +link_id: Integer
         +clicked_at: DateTime
         +browser: String
         +os: String
@@ -77,7 +76,6 @@ classDiagram
         ACTIF
         EXPIRE
         EPUISE
-        DESACTIVE
     }
 
     User "1" --> "0..*" Link : crée
@@ -142,24 +140,19 @@ stateDiagram-v2
 
     ACTIF --> EXPIRE : Date dépassée
     ACTIF --> EPUISE : Limite de clics atteinte
-    ACTIF --> DESACTIVE : Désactiver le lien
-
-    DESACTIVE --> ACTIF : Réactiver le lien
-    DESACTIVE --> EXPIRE : Date dépassée
 
     ACTIF --> [*] : Supprimer le lien
-    DESACTIVE --> [*] : Supprimer le lien
     EXPIRE --> [*] : Supprimer le lien
     EPUISE --> [*] : Supprimer le lien
 
     note right of EXPIRE
-        Un lien expiré, épuisé ou désactivé
+        Un lien expiré ou épuisé
         ne peut plus être ouvert.
         Le serveur répond 410.
     end note
 
     classDef violet fill:#2A2560,stroke:#7165E8,color:#FFFFFF
-    class ACTIF,EXPIRE,EPUISE,DESACTIVE violet
+    class ACTIF,EXPIRE,EPUISE violet
 ```
 
 ---
@@ -175,10 +168,10 @@ flowchart TD
     C -- "Non" --> D["Erreur 401 : utilisateur non connecté"]
     C -- "Oui" --> E{"URL valide ?"}
 
-    E -- "Non" --> F["Erreur 400 : URL invalide"]
+    E -- "Non" --> F["Erreur 422 : URL invalide"]
     E -- "Oui" --> G{"Domaine autorisé ?"}
 
-    G -- "Non" --> H["Erreur 403 : domaine non autorisé"]
+    G -- "Non" --> H["Erreur 422 : domaine non autorisé"]
     G -- "Oui" --> I{"Alias déjà utilisé ?"}
 
     I -- "Oui" --> J["Erreur 409 : alias déjà utilisé"]
